@@ -1,0 +1,11 @@
+/.goalposts/
+/.planning/
+/build/
+/build-*/
+/out/
+/docs/review-evidence/
+/.vs/
+/CMakeUserPresets.json
+__pycache__/
+*.py[cod]
+*.stk
