@@ -4,11 +4,15 @@
 #include <objbase.h>
 
 #include "media.hpp"
+#include "windows_audio.hpp"
 
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cmath>
 #include <fstream>
+#include <limits>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
@@ -126,24 +130,71 @@ void run(const wchar_t* executable, const std::vector<std::wstring>& arguments,
     if (!GetExitCodeProcess(child.get(), &code) || code != 0) throw std::runtime_error(failure);
 }
 
-unsigned number(std::string_view value) {
+unsigned number(std::string_view value, int base = 10) {
     unsigned parsed{};
     const auto end = value.data() + value.size();
-    const auto result = std::from_chars(value.data(), end, parsed);
+    const auto result = std::from_chars(value.data(), end, parsed, base);
     if (result.ec != std::errc{} || result.ptr != end)
         throw std::runtime_error("The converter returned an unreadable audio track.");
     return parsed;
 }
 
-const wchar_t* demuxer(const fs::path& path) {
-    if (extension_is(path, L".mp3")) return L"mp3";
-    if (extension_is(path, L".mp4")) return L"mov";
-    throw std::runtime_error("Choose a WAV, MP3, or MP4 recording.");
-}
-
 std::wstring local_file(const fs::path& path) {
     // Force FFmpeg's file protocol even when the filename contains ':'.
     return L"file:" + fs::absolute(path).native();
+}
+
+std::optional<std::int64_t> stream_start(const std::string& value) {
+    if (value == "N/A") return {};
+    double seconds{};
+    const auto end = value.data() + value.size();
+    const auto parsed = std::from_chars(value.data(), end, seconds, std::chars_format::fixed);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || !std::isfinite(seconds) || std::abs(seconds) > 86400)
+        throw std::runtime_error("The MP4 track has an invalid starting time.");
+    return std::llround(seconds * 10000000.0);
+}
+
+std::vector<AudioTrack> mp4_tracks(const fs::path& source) {
+    const ScratchDirectory scratch;
+    const auto transcript = scratch.path() / "timeline.txt";
+    // Read MP4 track IDs and edit-list timing without instantiating a decoder.
+    run(L"ffprobe.exe", {L"-v", L"quiet", L"-nofind_stream_info", L"-max_alloc", L"134217728",
+        L"-protocol_whitelist", L"file", L"-f", L"mov", L"-show_entries",
+        L"stream=index,codec_name,codec_type,channels,start_time:stream_tags=language", L"-of", L"csv=p=0", L"-i", local_file(source)},
+        transcript, 30000, "Could not read the MP4 timeline.");
+    if (fs::file_size(transcript) > 65536) throw std::runtime_error("The MP4 has too many tracks.");
+    std::ifstream report(transcript);
+    if (!report) throw std::runtime_error("Could not read the MP4 timeline.");
+    std::optional<std::int64_t> origin;
+    std::vector<AudioTrack> tracks;
+    for (std::string line; std::getline(report, line);) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        std::istringstream fields(line);
+        std::string index, codec, type, channels, timing, language;
+        if (!std::getline(fields, index, ',') || !std::getline(fields, codec, ',') ||
+            !std::getline(fields, type, ',')) continue;
+        if (type != "audio" && type != "video") continue;
+        if (type == "audio" && !std::getline(fields, channels, ','))
+            throw std::runtime_error("Could not read the MP4 audio track.");
+        if (!std::getline(fields, timing, ','))
+            throw std::runtime_error("Could not read the MP4 timeline.");
+        const auto start = stream_start(timing);
+        if (start && (!origin || *start < *origin)) origin = start;
+        if (type != "audio") continue;
+        std::getline(fields, language);
+        if (language.size() != 3 || !std::all_of(language.begin(), language.end(),
+             [](char c) { return c >= 'a' && c <= 'z'; })) language.clear();
+        tracks.push_back({number(index), number(channels), std::move(codec), std::move(language),
+                          start.value_or(std::numeric_limits<std::int64_t>::min())});
+    }
+    if (tracks.empty()) throw std::runtime_error("This file contains no audio tracks.");
+    if (tracks.size() > 128) throw std::runtime_error("This file contains too many audio tracks to list.");
+    const auto baseline = origin.value_or(0);
+    for (auto& track : tracks) {
+        if (track.start_time == std::numeric_limits<std::int64_t>::min()) track.start_time = baseline;
+        track.start_time -= baseline;
+    }
+    return tracks;
 }
 
 } // namespace
@@ -168,13 +219,15 @@ bool extension_is(const fs::path& path, const wchar_t* extension) {
 
 std::vector<AudioTrack> inspect_media(const fs::path& source) {
     if (!fs::is_regular_file(source)) throw std::runtime_error("Choose a local recording file.");
+    if (extension_is(source, L".mp4")) return mp4_tracks(source);
+    if (!extension_is(source, L".mp3")) throw std::runtime_error("Choose a WAV, MP3, or MP4 recording.");
     const ScratchDirectory scratch;
     const auto transcript = scratch.path() / "tracks.txt";
     run(L"ffprobe.exe", {L"-v", L"error", L"-max_alloc", L"134217728", L"-protocol_whitelist",
-        L"file", L"-f", demuxer(source), L"-select_streams", L"a", L"-show_entries",
+        L"file", L"-f", L"mp3", L"-select_streams", L"a", L"-show_entries",
         L"stream=index,codec_name,channels:stream_tags=language", L"-of", L"csv=p=0",
         L"-i", local_file(source)}, transcript, 30000,
-        "Could not read this MP3 or MP4. The file may be damaged or use unsupported audio.");
+        "Could not read this MP3. The file may be damaged or use unsupported audio.");
     if (fs::file_size(transcript) > 65536)
         throw std::runtime_error("This file contains too many audio tracks to list.");
     std::ifstream report(transcript);
@@ -201,14 +254,30 @@ std::vector<AudioTrack> inspect_media(const fs::path& source) {
 fs::path decode_media(const fs::path& source, const AudioTrack& track,
                       const ScratchDirectory& scratch) {
     const auto output = scratch.path() / "recording.wav";
+    const bool video = extension_is(source, L".mp4");
+    auto input = source;
+    auto stream = track.index;
+    auto channels = track.channels;
+    if (video) {
+        const auto selected = scratch.path() / "selected-track.mp4";
+        input = scratch.path() / "windows-decoded.wav";
+        // Copy the selected compressed packets into a single-track file.
+        // Windows then decodes exactly that track, regardless of its native
+        // enumeration order. The original edit-list offset is restored in PCM.
+        run(L"ffmpeg.exe", {L"-nostdin", L"-hide_banner", L"-loglevel", L"error", L"-xerror", L"-nofind_stream_info",
+            L"-n", L"-max_alloc", L"134217728", L"-protocol_whitelist", L"file", L"-f", L"mov",
+            L"-i", local_file(source), L"-map", L"0:" + std::to_wstring(track.index),
+            L"-vn", L"-sn", L"-dn", L"-map_metadata", L"-1", L"-c:a", L"copy", L"-t", L"1200.2",
+            L"-f", L"mp4", local_file(selected)}, scratch.path() / "select.txt", 60000,
+            "Could not isolate the selected MP4 audio track.");
+        channels = decode_mp4_to_pcm(selected, track.start_time, input);
+        stream = 0;
+    }
     std::vector<std::wstring> args{L"-nostdin", L"-hide_banner", L"-loglevel", L"error", L"-xerror",
         L"-n", L"-max_alloc", L"134217728", L"-protocol_whitelist", L"file"};
-    const bool video = extension_is(source, L".mp4");
-    if (video) args.insert(args.end(), {L"-copyts", L"-start_at_zero"});
-    args.insert(args.end(), {L"-f", demuxer(source), L"-i", local_file(source), L"-map",
-        L"0:" + std::to_wstring(track.index), L"-vn", L"-sn", L"-dn", L"-map_metadata", L"-1",
-        L"-ac", track.channels == 1 ? L"1" : L"2", L"-ar", L"48000"});
-    if (video) args.insert(args.end(), {L"-af", L"aresample=48000:async=1:first_pts=0"});
+    args.insert(args.end(), {L"-f", video ? L"wav" : L"mp3", L"-i", local_file(input), L"-map",
+        L"0:" + std::to_wstring(stream), L"-vn", L"-sn", L"-dn", L"-map_metadata", L"-1",
+        L"-ac", channels == 1 ? L"1" : L"2", L"-ar", L"48000"});
     // Decode just past the supported limit. The WAV reader then rejects an
     // overlong track instead of silently accepting a truncated recording.
     args.insert(args.end(), {L"-t", L"1200.1", L"-c:a", L"pcm_s24le", L"-f", L"wav", local_file(output)});

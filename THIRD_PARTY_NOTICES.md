@@ -4,7 +4,9 @@ The [SoundTaker license](LICENSE) covers SoundTaker's original code and document
 
 ## FFmpeg 9.1
 
-SoundTaker uses FFmpeg for local MP3 and MP4 audio decoding. The Windows ZIP includes the converter, shared libraries, LGPL 2.1 license text, exact unmodified source archive, and build instructions in its `ffmpeg` folder. The build disables GPL and nonfree components and network protocols. [FFmpeg license](https://ffmpeg.org/legal.html)
+SoundTaker uses FFmpeg for MP3 decoding, MP4 container handling, and PCM conversion. The Windows ZIP includes the converter, shared libraries, LGPL 2.1 license text, exact unmodified source archive, and build instructions in its `ffmpeg` folder. The packaged FFmpeg build disables AAC and Dolby audio decoders, GPL and nonfree components, and network protocols. [FFmpeg license](https://ffmpeg.org/legal.html)
+
+SoundTaker opens MP4 audio through the Media Foundation APIs provided by Windows. The Windows ZIP contains SoundTaker's API integration code as compiled into the app. Windows media components are provided by the installed operating system.
 
 ## Vamp Plugin SDK 2.10
 

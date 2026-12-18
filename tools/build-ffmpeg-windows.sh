@@ -21,9 +21,9 @@ cd "$work/ffmpeg-9.1"
     --host-cc="${HOST_CC:-cc}" --disable-autodetect \
     --disable-doc --disable-debug --disable-network --disable-x86asm --disable-ffplay \
     --disable-avdevice --disable-everything --disable-static --enable-shared \
-    --enable-protocol=file --enable-demuxer=mov,mp3 --enable-muxer=wav \
-    --enable-decoder=mp3,mp3float,aac,aac_latm,alac,ac3,eac3,opus,flac,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le \
-    --enable-parser=mpegaudio,aac,aac_latm,ac3,opus,flac \
+    --enable-protocol=file --enable-demuxer=mov,mp3,wav --enable-muxer=mp4,wav \
+    --enable-decoder=mp3,mp3float,pcm_s16le,pcm_s24le,pcm_s32le \
+    --enable-parser=mpegaudio \
     --enable-encoder=pcm_s24le --enable-filter=aresample,aformat,anull --enable-swresample \
     --prefix="$work/install"
 make -j"${JOBS:-8}"

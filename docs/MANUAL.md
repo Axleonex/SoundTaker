@@ -18,7 +18,7 @@ The portable beta runs from its folder on 64-bit Windows. The executable is unsi
 4. Correct the draft before exporting. Use **Previous note** and **Next note** to work through it. Check notes marked **Check pitch** against the recording.
 5. Click **Save project** to keep your editable draft, then use **Export** to create the files for your other programs.
 
-SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. The included converter handles MP3 and MP4 audio, including AAC. For a long or busy recording, use a shorter excerpt or an isolated track if available.
+SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. The included converter handles MP3. MP4 uses the decoders available through Windows Media Foundation, including AAC on standard Windows installations. For a long or busy recording, use a shorter excerpt or an isolated track if available. [Windows audio format support](https://learn.microsoft.com/en-us/windows/win32/medfound/supported-media-formats-in-media-foundation)
 
 ## Edit notes and check timing
 
@@ -59,6 +59,7 @@ Choose **Open export folder** to find the output. To open the audio and the tran
 | What you see | What to check |
 | --- | --- |
 | The converter is missing | Extract the entire Windows ZIP and launch the app from that folder. |
+| Windows Media Foundation is required | Open a PCM WAV or an MP3, or install Microsoft's Media Feature Pack if your Windows N edition lacks media support. [Microsoft support](https://support.microsoft.com/windows/media-feature-pack-for-windows-n-8622b390-4ce6-43c9-9b42-549e5328e407) |
 | The MP4 contains no audio tracks | Choose a video file with an audio track. |
 | The selected track will not decode | Try another track. If the file uses an unsupported codec, export its audio as a compatible PCM WAV and open the WAV. |
 | A saved project asks for a WAV | Locate the original WAV or the decoded WAV that was saved next to the project. |

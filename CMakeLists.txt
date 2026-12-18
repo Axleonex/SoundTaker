@@ -21,8 +21,9 @@ install(FILES docs/MANUAL.md DESTINATION docs)
 
 option(SOUNDTAKER_BUILD_DESKTOP "Build the native Windows piano roll" ON)
 if(WIN32 AND SOUNDTAKER_BUILD_DESKTOP)
-    add_executable(SoundTakerDesktop WIN32 src/desktop/main.cpp src/desktop/media.cpp)
-    target_link_libraries(SoundTakerDesktop PRIVATE soundtaker_core winmm comdlg32 shell32 gdi32 ole32)
+    add_executable(SoundTakerDesktop WIN32
+        src/desktop/main.cpp src/desktop/media.cpp src/desktop/windows_audio.cpp)
+    target_link_libraries(SoundTakerDesktop PRIVATE soundtaker_core winmm comdlg32 shell32 gdi32 ole32 mfuuid)
     target_compile_definitions(SoundTakerDesktop PRIVATE UNICODE _UNICODE)
     list(APPEND soundtaker_targets SoundTakerDesktop)
     install(TARGETS SoundTakerDesktop RUNTIME DESTINATION .)

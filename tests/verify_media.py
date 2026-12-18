@@ -62,6 +62,12 @@ def verify_exports(output, source, pitch, onset):
 
 
 def verify(executable, ffmpeg, root):
+    runtime = executable.parent / "ffmpeg" / "ffmpeg.exe"
+    decoders = subprocess.check_output([runtime, "-hide_banner", "-decoders"], text=True, timeout=15)
+    audio_decoders = {line.split()[1] for line in decoders.splitlines()
+                      if line.startswith(" A") and len(line.split()) > 2}
+    assert "mp3float" in audio_decoders and "pcm_s16le" in audio_decoders, audio_decoders
+    assert not audio_decoders.intersection({"aac", "aac_latm", "ac3", "eac3"}), audio_decoders
     mp3, mp4, silent = fixtures(ffmpeg, root)
     corrupt = root / "Broken.MP4"
     corrupt.write_bytes(b"This is not an MP4")

@@ -4,7 +4,7 @@ SoundTaker is an offline Windows beta for clean, unaccompanied guitar with one s
 
 ## Download and use
 
-Download the Windows x64 ZIP from [GitHub Releases](https://github.com/axleonex/SoundTaker/releases). Extract the entire ZIP and launch `SoundTakerDesktop.exe`. Keep the included `ffmpeg` folder beside the application to open MP3 and MP4 files offline.
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/axleonex/SoundTaker/releases). Extract the entire ZIP and launch `SoundTakerDesktop.exe`. Keep the included `ffmpeg` folder beside the application for offline MP3 and MP4 import. MP4 decoding uses the media support already installed in Windows.
 
 The [SoundTaker manual](docs/MANUAL.md) walks through installation, your first transcription, editing, project files, and exports.
 
