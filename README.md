@@ -1,28 +1,49 @@
 # SoundTaker
 
-Turn a solo guitar recording into editable notes and a MIDI file. SoundTaker runs offline on 64-bit Windows. It works best when you play **one note at a time**. Chords and full-band recordings can confuse the detector.
+Turn a solo guitar recording into editable notes and a MIDI file. SoundTaker runs offline on **64-bit Windows**. It works best with one note at a time. Chords and full-band recordings can confuse the detector.
 
-**[Find the Windows downloads](https://github.com/Axleonex/SoundTaker/releases) · [Follow the illustrated manual](docs/MANUAL.md)**
+**[Download SoundTaker for Windows x64 (ZIP)](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.6.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
+
+## Install and open SoundTaker
+
+1. **Download** the ZIP above. It contains the standalone app, version `0.1.0-beta.6`. If you’re on the [release page](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.6), choose **Standalone** under **Assets**. GitHub’s **Code → Download ZIP** gives you the source code.
+2. **Extract** the ZIP. Open **Downloads** in File Explorer, right-click the ZIP, choose **Extract All**, then **Extract**. [See Microsoft’s ZIP instructions](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files).
+3. **Launch the editor.** Open the extracted folder and look inside the folder whose name starts with `SoundTaker-Standalone`. Double-click **`SoundTakerDesktop.exe`**. The other program, `soundtaker.exe`, is for the command line.
+
+There’s no installer. The beta is unsigned. Keep the extracted folder and open `SoundTakerDesktop.exe` whenever you want to use it. **SoundTaker Manual.html** opens the illustrated guide offline.
 
 ## Make your first MIDI file
 
-1. Download the **Standalone** ZIP from the release assets. Right-click it, choose **Extract All**, then open `SoundTakerDesktop.exe` in the extracted folder.
-2. Click **Open audio** and choose a short WAV file. [MP3 and MP4 need a separate FFmpeg installation](docs/MANUAL.md#open-mp3-and-mp4-files).
-3. Click **Transcribe**. Select a note to compare **Hear source** (your recording) with **Audition** (the detected pitch). Drag a block to correct it.
-4. Click **Save project** to keep your edits. Choose **Export → MIDI (.mid)** to use the notes in another music app.
+Start with a short WAV recording. You don’t need any plugins. The desktop app accepts up to 20 minutes of audio. For other formats, [set up MP3 and MP4 support](#open-mp3-and-mp4-files) first.
+
+1. Click **Open audio** and choose your recording. Wait for the green waveform to appear.
+2. Click **Transcribe** and wait for **Draft ready**. Each block below the waveform is a note.
+3. Click a block. **Hear source** plays the recording and **Audition** plays the detected pitch. Drag the block up or down to correct it.
+4. Click **Save project** to keep editing later. [Keep the linked WAV with your .stk project](docs/MANUAL.md#reopen-or-move-a-project).
+5. Choose **Export → MIDI (.mid)** and save the file. Click **Open export folder** to find it, then import it into an instrument track in your music program.
+
+[Follow the screenshots](docs/MANUAL.md#1-open-your-recording) · [Export Audacity labels, WAV or note tables](docs/MANUAL.md#choose-an-export-format) · [Troubleshoot a problem](docs/MANUAL.md#troubleshooting)
 
 ![SoundTaker showing four guitar notes below the waveform. The second E3 is selected in gold.](docs/images/piano-roll.jpg)
 
-## Which download do I need?
+## Open MP3 and MP4 files
 
-| I want to… | Choose |
-| --- | --- |
-| Edit notes, export MIDI or create Audacity labels | **Standalone**. Start here if you’re unsure. No plugin required. |
-| Record notes during playback in a music program | **Live**. [Choose LV2, CLAP or VST3](docs/MANUAL.md#use-soundtaker-live) if your program can record notes from an effect. |
-| Analyze a recording in Sonic Visualiser | **Vamp**. [Add the SoundTaker Notes transform](docs/MANUAL.md#use-vamp-in-sonic-visualiser). |
+WAV files open directly. For MP3 or MP4, set up FFmpeg once.
 
-The [manual](docs/MANUAL.md) covers file formats, keyboard shortcuts and troubleshooting. In the Windows ZIP, open **SoundTaker Manual.html** in your browser to read it offline.
+1. [Download the FFmpeg Essentials ZIP for Windows from Gyan](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip) and use **Extract All**.
+2. Beside `SoundTakerDesktop.exe`, create a folder named `ffmpeg`.
+3. Open the extracted FFmpeg folder, then open `bin`. Copy **everything inside** `bin` into the new `ffmpeg` folder. You should see `ffmpeg.exe` and `ffprobe.exe` directly inside it.
+4. Restart SoundTaker and click **Open audio**. If a video has multiple audio tracks, select the one you want.
 
-[Build from source, use the command line or run tests](docs/DEVELOPMENT.md)
+[See the folder layout or use an existing FFmpeg installation](docs/MANUAL.md#open-mp3-and-mp4-files)
 
-[BSD 3-Clause license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Optional plugins
+
+Download a plugin only if you want to work inside another music program. Extract its ZIP before following the setup guide.
+
+| What you want to do | Windows x64 download | Setup guide |
+| --- | --- | --- |
+| Record notes during playback in a program that accepts note output from effects | [Live ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Live-Windows-x64-v0.1.0-beta.6.zip) | [Install LV2, CLAP or VST3 and route MIDI](docs/MANUAL.md#use-soundtaker-live) |
+| See detected notes in Sonic Visualiser | [Vamp ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.6.zip) | [Install Vamp and run SoundTaker Notes](docs/MANUAL.md#use-vamp-in-sonic-visualiser) |
+
+[Keyboard shortcuts](docs/MANUAL.md#keyboard-shortcuts) · [Developer guide](docs/DEVELOPMENT.md) · [BSD 3-Clause license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
