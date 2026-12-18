@@ -2,6 +2,20 @@
 
 For the Windows app and plugin installation instructions, see the [illustrated manual](MANUAL.md). Run the examples below in PowerShell from the repository root.
 
+## Run the browser editor
+
+Serve the checked-in site from the repository root with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open [localhost](http://127.0.0.1:8000/). Use HTTPS or localhost for offline support. No JavaScript build or media server is needed.
+
+The site uses relative URLs. GitHub Pages serves `main` from `/docs` with `.nojekyll`. Change the cache version in `docs/sw.js` whenever you update cached files. Close existing tabs and reopen to activate an updated worker.
+
+### Rebuild the pitch engine
+
+The browser worker runs the mono MPM detector from `src/transcription.cpp`. After changing the detector, rebuild the checked-in WebAssembly module on Linux or WSL with the [WASI SDK 35 x86-64 Linux archive](https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz) (SHA-256 `92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72`). Set `WASI_SDK_PATH` to its extracted directory and run `bash tools/build-web.sh` from the repository root. Use LF line endings for the shell script. Run `python tools/web-licenses.py` to regenerate browser notices from pinned upstream revisions.
+
+### Check the editor
+
+Install Playwright in a development environment with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python tests/verify_browser.py` to serve a temporary project site, test editing and downloads, reopen projects offline, and transcribe generated recordings at 44.1 and 48 kHz. Add `--channel msedge` and optional local recording paths for system codec tests. Use `--output build/web-test` to keep the test downloads and screenshots. Use synthetic fixtures for these checks.
+
 ## Build from source
 
 The portable x64 release uses [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) with CMake, Ninja, and Python 3.11 or later. Extract the Windows x64 UCRT toolchain and set `$llvmMingw` to the extracted toolchain folder. The release option links the LLVM-MinGW runtime statically and installs its license notices with the application.

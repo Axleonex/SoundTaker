@@ -1,4 +1,20 @@
-# SoundTaker for Windows
+# SoundTaker manual
+
+## Use the browser editor
+
+[Open SoundTaker](https://axleonex.github.io/SoundTaker/) and press **Play** to try the example. Use **Source** to hear the recording and **Notes** to hear the transcription. The editor processes audio on your device.
+
+![SoundTaker browser editor with the Open audio, Save project and Export controls above the waveform and piano roll.](images/web-editor.png)
+
+1. Choose **Open audio** or drop a recording on the editor. Use a short, clear melody with one note at a time. WAV is the most reliable choice. MP3, MP4 and other formats need a browser that can decode the audio track. The limits are 20 minutes and 192 MiB per input file. Large recordings need more memory.
+2. Wait for the notes to appear. Click the waveform to seek. Use **+** to zoom around the playhead and **Fit** to see the whole recording.
+3. Select a note and press **Audition**. An asterisk marks uncertain pitch. Drag up or down to change pitch, or use the up and down arrows. Drag the right edge to resize. Enter **Start** and **End** in seconds for precise timing. Notes cannot overlap. Double-click a gap to add a note. Use **Undo** to reverse an edit.
+4. Choose **Export** for MIDI, note tables, Audacity labels, source WAV or all files together. WAV contains the recording. To hear your corrected pitches in a music program, import the MIDI into an instrument track.
+5. Before closing the tab, choose **Save project** and keep the downloaded ZIP. Open that ZIP again with **Open audio**. For Windows, extract it first and keep the .stk and WAV together. To open a Windows project in the browser, select both files at once.
+
+Choose **Install** to add the web app where supported. Open it online once so the app can cache its files. Clearing site data removes the offline copy. Save your work to a file before you leave. The editor keeps unsaved changes in memory.
+
+## Use the Windows app
 
 Follow the five steps below to turn a guitar recording into a MIDI file. The example uses a short melody with four notes. You can follow along with your own recording.
 

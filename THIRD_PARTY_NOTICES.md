@@ -2,6 +2,10 @@
 
 The [SoundTaker license](LICENSE) covers SoundTaker's original code and documentation. The portable Windows executables include open-source runtime code. FFmpeg and the Vamp SDK are documented here for optional workflows.
 
+## Browser runtime
+
+The browser editor runs SoundTaker's C++ detector in WebAssembly. The [browser notices](docs/app/NOTICE.txt) include the SoundTaker license and the open-source runtime notices for WASI SDK 35, including LLVM and wasi-libc. The browser supplies media decoding and playback.
+
 ## LLVM-MinGW runtime
 
 Portable Windows builds configured with `SOUNDTAKER_OPEN_WINDOWS_RUNTIME` link the LLVM and MinGW-w64 runtime code statically. The package includes LLVM's Apache 2.0 license with LLVM exceptions, the MinGW-w64 runtime notices, and the winpthreads notice in `licenses`. Windows supplies the Universal C Runtime and operating system APIs. [LLVM license](https://llvm.org/LICENSE.txt) [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)
