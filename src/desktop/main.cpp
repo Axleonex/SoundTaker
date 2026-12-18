@@ -38,6 +38,10 @@
 #include <utility>
 #include <vector>
 
+#ifndef EVENT_OBJECT_LIVEREGIONCHANGED
+#define EVENT_OBJECT_LIVEREGIONCHANGED 0x8019
+#endif
+
 namespace {
 namespace fs = std::filesystem;
 using namespace soundtaker;
@@ -78,7 +82,7 @@ public:
     LiveLabels() {
         if(initialized_)
             CoCreateInstance(CLSID_AccPropServices,nullptr,CLSCTX_INPROC_SERVER,
-                             IID_PPV_ARGS(&properties_));
+                             IID_IAccPropServices,reinterpret_cast<void**>(&properties_));
     }
     ~LiveLabels() {
         if(properties_) properties_->Release();
@@ -124,7 +128,8 @@ public:
     }
     ~DesktopTrace() {
         if(!file_) return;
-        PROCESS_MEMORY_COUNTERS memory{sizeof(memory)};
+        PROCESS_MEMORY_COUNTERS memory{};
+        memory.cb=sizeof(memory);
         if(K32GetProcessMemoryInfo(GetCurrentProcess(),&memory,sizeof(memory))) {
             mark("peak_working_set_bytes",static_cast<double>(memory.PeakWorkingSetSize));
         }
@@ -1475,7 +1480,9 @@ public:
     void scroll_time(int action) {
         if(!doc_||doc_->rec.info.samples==visible_)return;
         const auto maximum=doc_->rec.info.samples-visible_;
-        SCROLLINFO position{sizeof(position),SIF_ALL};
+        SCROLLINFO position{};
+        position.cbSize=sizeof(position);
+        position.fMask=SIF_ALL;
         GetScrollInfo(control(time_scroll),SB_CTL,&position);
         auto next=position.nPos;
         const int step=std::max(1,static_cast<int>(10000.0*double(visible_)/double(maximum)));

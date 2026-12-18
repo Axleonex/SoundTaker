@@ -10,6 +10,16 @@ The [SoundTaker manual](docs/MANUAL.md) walks through installation, your first t
 
 ## Build from source
 
+The portable x64 release uses [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) with CMake, Ninja, and Python 3.11 or later. Extract the Windows x64 UCRT toolchain and set `$llvmMingw` to the extracted toolchain folder. The release option links the LLVM-MinGW runtime statically and installs its license notices with the application.
+
+```powershell
+$compiler = Join-Path $llvmMingw 'bin\x86_64-w64-mingw32-clang++.exe'
+cmake -S . -B build-llvm -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON
+cmake --build build-llvm
+ctest --test-dir build-llvm --output-on-failure
+cmake --install build-llvm --prefix .\build-llvm\package
+```
+
 Build in PowerShell with CMake and Visual Studio 2022 Desktop development with C++. The first build downloads the pinned Vamp SDK. Use Python 3.11+ for verification. For a CLI-only build, configure with `-DSOUNDTAKER_BUILD_DESKTOP=OFF -DSOUNDTAKER_BUILD_VAMP=OFF -DBUILD_TESTING=OFF`.
 
 ```powershell
