@@ -77,7 +77,8 @@ fs::path converter_tool(const wchar_t* name) {
     executable.resize(length);
     const auto tool = fs::path(executable).parent_path() / L"ffmpeg" / name;
     if (!fs::is_regular_file(tool))
-        throw std::runtime_error("The bundled converter is missing. Extract the entire SoundTaker ZIP.");
+        throw std::runtime_error("MP3 and MP4 import requires FFmpeg. Set SOUNDTAKER_FFMPEG_DIR "
+                                 "to the folder containing ffmpeg.exe and ffprobe.exe, then restart SoundTaker.");
     return tool;
 }
 
@@ -128,7 +129,7 @@ void run(const wchar_t* executable, const std::vector<std::wstring>& arguments,
     if (!CreateProcessW(program.c_str(), command.data(), nullptr, nullptr, TRUE,
                         CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT, nullptr,
                         folder.c_str(), &startup.StartupInfo, &process))
-        throw std::runtime_error("Could not start the bundled converter. Extract the entire SoundTaker ZIP.");
+        throw std::runtime_error("Could not start FFmpeg. Check that the converter runs from its own folder.");
     const Handle child(process.hProcess);
     const Handle thread(process.hThread);
     const auto wait = WaitForSingleObject(child.get(), timeout);
@@ -231,8 +232,8 @@ fs::path decode_media(const fs::path& source, const AudioTrack& track,
     // a recording that is too long from a valid recording at the limit.
     args.insert(args.end(), {L"-t", L"1200.1", L"-c:a", L"pcm_s24le", L"-f", L"wav", local_file(output)});
     run(L"ffmpeg.exe", args, scratch.path() / "decode.txt", 180000,
-        video ? "Could not decode the selected MP4 audio track. For AAC or another optional codec, "
-                "configure a compatible open-source FFmpeg using SOUNDTAKER_FFMPEG_DIR."
+        video ? "Could not decode the selected MP4 audio track. Check that your FFmpeg build "
+                "supports the track's codec."
               : "Could not decode this MP3 recording.");
     return output;
 }

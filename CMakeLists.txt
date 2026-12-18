@@ -54,22 +54,9 @@ if(WIN32 AND SOUNDTAKER_BUILD_DESKTOP)
     endif()
     list(APPEND soundtaker_targets SoundTakerDesktop)
     install(TARGETS SoundTakerDesktop RUNTIME DESTINATION .)
-    set(SOUNDTAKER_FFMPEG_PACKAGE "" CACHE PATH
-        "Prepared FFmpeg package with executables, DLLs and corresponding source")
-    if(SOUNDTAKER_FFMPEG_PACKAGE)
-        foreach(component ffmpeg.exe ffprobe.exe COPYING.LGPLv2.1 ffmpeg-9.1.tar.xz BUILD.txt)
-            if(NOT EXISTS "${SOUNDTAKER_FFMPEG_PACKAGE}/${component}")
-                message(FATAL_ERROR "The FFmpeg package is missing ${component}")
-            endif()
-        endforeach()
-        add_custom_command(TARGET SoundTakerDesktop POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_directory
-                "${SOUNDTAKER_FFMPEG_PACKAGE}" "$<TARGET_FILE_DIR:SoundTakerDesktop>/ffmpeg")
-        install(DIRECTORY "${SOUNDTAKER_FFMPEG_PACKAGE}/" DESTINATION ffmpeg)
-    endif()
 endif()
 
-option(SOUNDTAKER_BUILD_VAMP "Build the Vamp API v2 note-extraction adapter" ON)
+option(SOUNDTAKER_BUILD_VAMP "Build the optional Vamp API v2 note-extraction adapter" OFF)
 if(SOUNDTAKER_BUILD_VAMP)
     include(FetchContent)
     if(POLICY CMP0135)
@@ -118,7 +105,7 @@ if(BUILD_TESTING)
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/verify.py"
                 --verify-desktop "$<TARGET_FILE:SoundTakerDesktop>")
         set(SOUNDTAKER_MEDIA_FIXTURE_FFMPEG "" CACHE FILEPATH "FFmpeg with MP3 and AAC encoders for desktop media tests")
-        if(SOUNDTAKER_FFMPEG_PACKAGE AND SOUNDTAKER_MEDIA_FIXTURE_FFMPEG)
+        if(SOUNDTAKER_MEDIA_FIXTURE_FFMPEG)
             add_test(NAME desktop-media
                 COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/verify_media.py"
                     "$<TARGET_FILE:SoundTakerDesktop>" "${SOUNDTAKER_MEDIA_FIXTURE_FFMPEG}")

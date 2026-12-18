@@ -4,25 +4,25 @@ SoundTaker turns a recording into an editable piano roll with pitches, starts, a
 
 ## Install and open
 
-1. Open [SoundTaker Releases](https://github.com/axleonex/SoundTaker/releases) and download the Windows x64 ZIP from **Assets**.
+1. Get the SoundTaker Windows x64 standalone ZIP.
 2. In File Explorer, right-click the ZIP, choose **Extract All**, and extract it to a folder you can keep.
-3. Open the extracted folder and run **SoundTakerDesktop.exe**. Keep the `ffmpeg` folder beside the executable for MP3 and MP4 import.
+3. Open the extracted folder and run **SoundTakerDesktop.exe**.
 
 The portable beta runs from its folder on 64-bit Windows. The executable is unsigned. Remove the extracted app folder when you no longer need it, keeping any projects and WAVs you saved there.
 
 ## Make your first transcription
 
-1. Click **Open audio** and select a WAV, MP3, or MP4. If an MP4 offers more than one audio track, pick the track that contains the part you want.
+1. Click **Open audio** and select a WAV. If you've [set up FFmpeg](#open-mp3-and-mp4-files), you can also select an MP3 or MP4. When an MP4 has several audio tracks, pick the track you want.
 2. Click **Transcribe**. The waveform shows the recording. Each block on the piano roll is a detected note. Higher rows represent higher pitches, and the width of a block shows how long the note lasts.
 3. Use **Play** to listen to the recording. Select a note and click **Hear source** to hear its part of the recording, or click **Audition** to hear a reference tone for the selected pitch.
 4. Correct the draft before exporting. Use **Previous note** and **Next note** to work through it. Check notes marked **Check pitch** against the recording.
 5. Click **Save project** to keep your editable draft, then use **Export** to create the files for your other programs.
 
-SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. The included FFmpeg build decodes MP3 and supported PCM audio, including when it is in an MP4. For a long or busy recording, use a shorter excerpt or an isolated track if available.
+SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. For a long or busy recording, use a shorter excerpt or an isolated track if available.
 
-### Open MP4 files with AAC audio
+### Open MP3 and MP4 files
 
-For AAC or another codec outside the bundled build, get an open-source Windows FFmpeg build that supports it. The build must contain both `ffmpeg.exe` and `ffprobe.exe`. Set `SOUNDTAKER_FFMPEG_DIR` to their folder before starting SoundTaker. The selected build handles all MP3 and MP4 imports in that session. [FFmpeg downloads](https://ffmpeg.org/download.html)
+Get a separate open-source Windows FFmpeg build with both `ffmpeg.exe` and `ffprobe.exe`. The build must support the audio codec in your file, such as AAC for many MP4s. In PowerShell, set `SOUNDTAKER_FFMPEG_DIR` to the full path of their folder and launch SoundTaker from that session. You can also save this setting as a Windows user environment variable for future launches. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
 ```powershell
 # Run from the extracted SoundTaker folder. Adjust the FFmpeg path.
@@ -68,11 +68,11 @@ Choose **Open export folder** to find the output. To open the audio and the tran
 
 | What you see | What to check |
 | --- | --- |
-| The converter is missing | Extract the entire Windows ZIP and launch the app from that folder. |
+| SoundTaker asks for FFmpeg | [Set up FFmpeg](#open-mp3-and-mp4-files) and restart SoundTaker, or open a PCM WAV. |
 | The MP4 contains no audio tracks | Choose a video file with an audio track. |
-| The selected track will not decode | Try another track, [configure a compatible FFmpeg build](#open-mp4-files-with-aac-audio), or open the audio as a PCM WAV. |
+| The selected track will not decode | Try another track, [configure a compatible FFmpeg build](#open-mp3-and-mp4-files), or open the audio as a PCM WAV. |
 | A saved project asks for a WAV | Locate the original WAV or the decoded WAV that was saved next to the project. |
 | Notes look wrong | Play the selected passage, check for overlapping voices or background sounds, and correct the draft. Starting from a clean solo track generally helps. |
 | Export cannot write the destination | Choose a writable folder. For **All note formats**, give the export a new folder name. |
 
-The release also includes a command-line transcriber and a Vamp adapter for Sonic Visualiser. See the [README](../README.md) for their setup.
+The standalone ZIP also includes a [command-line transcriber](../README.md#command-line-tool). See the [optional Vamp plugin instructions](../README.md#optional-vamp-plugin) to build the adapter for Sonic Visualiser and other Vamp hosts.

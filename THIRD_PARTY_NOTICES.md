@@ -1,17 +1,15 @@
 # Third-party notices
 
-The [SoundTaker license](LICENSE) covers SoundTaker's original code and documentation. Bundled projects retain their own licenses.
+The [SoundTaker license](LICENSE) covers SoundTaker's original code and documentation. The portable Windows executables include open-source runtime code. FFmpeg and the Vamp SDK are documented here for optional workflows.
 
 ## LLVM-MinGW runtime
 
 Portable Windows builds configured with `SOUNDTAKER_OPEN_WINDOWS_RUNTIME` link the LLVM and MinGW-w64 runtime code statically. The package includes LLVM's Apache 2.0 license with LLVM exceptions, the MinGW-w64 runtime notices, and the winpthreads notice in `licenses`. Windows supplies the Universal C Runtime and operating system APIs. [LLVM license](https://llvm.org/LICENSE.txt) [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)
 
-## FFmpeg 9.1
+## External FFmpeg
 
-SoundTaker uses FFmpeg for MP3 decoding, MP4 container handling, and PCM conversion. The Windows ZIP includes the converter, shared libraries, LGPL 2.1 license text, exact unmodified source archive, and build instructions in its `ffmpeg` folder. The packaged FFmpeg build disables AAC and Dolby audio decoders, GPL and nonfree components, and network protocols. [FFmpeg license](https://ffmpeg.org/legal.html)
-
-MP4 audio decoding uses FFmpeg. Importing AAC or another codec outside the bundled build requires a separately obtained FFmpeg build with the appropriate decoder. [FFmpeg download options](https://ffmpeg.org/download.html)
+For optional MP3 and MP4 import, SoundTaker runs the user's FFmpeg and ffprobe executables as separate programs. The user's FFmpeg installation carries its own license terms. [FFmpeg license](https://ffmpeg.org/legal.html)
 
 ## Vamp Plugin SDK 2.10
 
-The SoundTaker Vamp adapter includes code from the Vamp Plugin SDK under its MIT-style license. The Windows ZIP contains the complete SDK notices in `vamp/VAMP-SDK-LICENSE.txt`. The build retrieves the pinned upstream SDK archive. [SDK source release](https://github.com/vamp-plugins/vamp-plugin-sdk/releases/tag/vamp-plugin-sdk-v2.10)
+When explicitly enabled, the optional SoundTaker Vamp build retrieves the pinned upstream SDK and compiles SDK code under its MIT-style license. Its install includes the complete SDK notices in `vamp/VAMP-SDK-LICENSE.txt`. [SDK source release](https://github.com/vamp-plugins/vamp-plugin-sdk/releases/tag/vamp-plugin-sdk-v2.10)

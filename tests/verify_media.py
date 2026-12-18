@@ -1,4 +1,4 @@
-"""Generate unrestricted fixtures and check the packaged Windows media path."""
+"""Generate unrestricted fixtures and check Windows import with external FFmpeg."""
 
 import csv
 import hashlib
@@ -24,7 +24,7 @@ def fixtures(ffmpeg, root):
     make_wave(second, [Note(0.4, 0.9, 57)], rate=44100)
     mp3 = root / "Guitare \u266a & takes.MP3"
     mp4 = root / "Two tracks \u65e5.mp4"
-    bundled_mp4 = root / "MP3 track.mp4"
+    mp3_mp4 = root / "MP3 track.mp4"
     silent = root / "Video only.mp4"
     color = "color=s=96x64:r=20:d=3"
     encode("-i", first, "-c:a", "libmp3lame", "-b:a", "128k", mp3)
@@ -32,8 +32,8 @@ def fixtures(ffmpeg, root):
            "-map", "0:v:0", "-map", "1:a:0", "-map", "2:a:0", "-c:v", "mpeg4", "-c:a", "aac",
            "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=jpn", mp4)
     encode("-f", "lavfi", "-i", color, "-c:v", "mpeg4", silent)
-    encode("-f", "lavfi", "-i", color, "-i", first, "-c:v", "mpeg4", "-c:a", "libmp3lame", bundled_mp4)
-    return mp3, mp4, bundled_mp4, silent
+    encode("-f", "lavfi", "-i", color, "-i", first, "-c:v", "mpeg4", "-c:a", "libmp3lame", mp3_mp4)
+    return mp3, mp4, mp3_mp4, silent
 
 
 def verify_exports(output, source, pitch, onset):
@@ -65,39 +65,41 @@ def verify_exports(output, source, pitch, onset):
 
 
 def verify(executable, ffmpeg, root):
-    runtime = executable.parent / "ffmpeg" / "ffmpeg.exe"
-    decoders = subprocess.check_output([runtime, "-hide_banner", "-decoders"], text=True, timeout=15)
-    audio_decoders = {line.split()[1] for line in decoders.splitlines()
-                      if line.startswith(" A") and len(line.split()) > 2}
-    assert "mp3float" in audio_decoders and "pcm_s16le" in audio_decoders, audio_decoders
-    assert not audio_decoders.intersection({"aac", "aac_latm", "ac3", "eac3"}), audio_decoders
-    bundled_env = os.environ.copy()
-    bundled_env.pop("SOUNDTAKER_FFMPEG_DIR", None)
-    aac_env = dict(bundled_env, SOUNDTAKER_FFMPEG_DIR=str(ffmpeg.parent))
-    mp3, mp4, bundled_mp4, silent = fixtures(ffmpeg, root)
+    assert (ffmpeg.parent / "ffprobe.exe").is_file(), "FFmpeg must be accompanied by ffprobe.exe"
+    unconfigured_env = os.environ.copy()
+    unconfigured_env.pop("SOUNDTAKER_FFMPEG_DIR", None)
+    external_env = dict(unconfigured_env, SOUNDTAKER_FFMPEG_DIR=str(ffmpeg.parent))
+    invalid_env = dict(unconfigured_env, SOUNDTAKER_FFMPEG_DIR=str(root / "missing-converter"))
+    mp3, mp4, mp3_mp4, silent = fixtures(ffmpeg, root)
     corrupt = root / "Broken.MP4"
     corrupt.write_bytes(b"This is not an MP4")
-    for name, source, track, pitch, onset, environment in (
-        ("mp3", mp3, 0, 52, 0.4, bundled_env),
-        ("mp4-bundled", bundled_mp4, 0, 52, 0.4, bundled_env),
-        ("mp4-first", mp4, 0, 52, 0.4, aac_env),
-        ("mp4-delayed", mp4, 1, 57, 0.75, aac_env),
+    for name, source, track, pitch, onset in (
+        ("mp3", mp3, 0, 52, 0.4),
+        ("mp4-mp3", mp3_mp4, 0, 52, 0.4),
+        ("mp4-first", mp4, 0, 52, 0.4),
+        ("mp4-delayed", mp4, 1, 57, 0.75),
     ):
         output = root / name
         original = hashlib.sha256(source.read_bytes()).hexdigest()
         run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
-                             env=environment)
+                             env=external_env)
         message = output / "error.txt"
         assert run.returncode == 0, message.read_text() if message.exists() else run
         verify_exports(output, source, pitch, onset)
         assert hashlib.sha256(source.read_bytes()).hexdigest() == original
-    for name, source, track, phrase in (("video-only", silent, 0, "no audio tracks"),
-                                       ("corrupt", corrupt, 0, "Could not read"),
-                                       ("bad-index", mp4, 2, "out of range"),
-                                       ("bundled-aac", mp4, 0, "SOUNDTAKER_FFMPEG_DIR")):
+    for name, source, track, phrase, environment in (
+        ("video-only", silent, 0, "no audio tracks", external_env),
+        ("corrupt", corrupt, 0, "Could not read", external_env),
+        ("bad-index", mp4, 2, "out of range", external_env),
+        ("invalid-converter", mp4, 0, "Set SOUNDTAKER_FFMPEG_DIR", invalid_env),
+        ("missing-converter", mp4, 0, "MP3 and MP4 import requires FFmpeg", unconfigured_env),
+    ):
+        # Older build directories may still have a manually supplied sibling converter.
+        if name == "missing-converter" and (executable.parent / "ffmpeg" / "ffprobe.exe").is_file():
+            continue
         output = root / f"failed-{name}"
         run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
-                             env=bundled_env)
+                             env=environment)
         assert run.returncode != 0
         assert phrase in (output / "error.txt").read_text()
         assert len(list(output.iterdir())) == 1
