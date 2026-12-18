@@ -1,0 +1,105 @@
+# SoundTaker developer guide
+
+For the Windows app and plugin installation instructions, see the [illustrated manual](MANUAL.md). Run the examples below in PowerShell from the repository root.
+
+## Build from source
+
+The portable x64 release uses [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) with CMake, Ninja, and Python 3.11 or later. Extract the Windows x64 UCRT toolchain and set `$llvmMingw` to the extracted toolchain folder. The release option links the LLVM-MinGW runtime statically and installs its license notices with the application.
+
+```powershell
+$compiler = Join-Path $llvmMingw 'bin\x86_64-w64-mingw32-clang++.exe'
+cmake -S . -B build-llvm -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON
+cmake --build build-llvm
+ctest --test-dir build-llvm --output-on-failure
+cmake --install build-llvm --prefix .\build-llvm\package
+```
+
+For a CLI-only build, configure with `-DSOUNDTAKER_BUILD_DESKTOP=OFF -DBUILD_TESTING=OFF`. The following commands run the desktop and command-line tools from the LLVM-MinGW build.
+
+```powershell
+.\build-llvm\SoundTakerDesktop.exe
+.\build-llvm\soundtaker.exe '.\solo.wav' --detector mpm --out '.\solo-notes'
+```
+
+To enable the media regression test, set the CMake option `SOUNDTAKER_MEDIA_FIXTURE_FFMPEG` to an FFmpeg executable with MP3, AAC, and MPEG-4 encoders and a neighboring `ffprobe.exe`. The test uses this external installation to generate and decode fixtures. [FFmpeg project and license](https://ffmpeg.org/legal.html)
+
+## Package the illustrated manual
+
+The Markdown guide and screenshots install with every build. To include the offline HTML guide in a release, install [Python-Markdown](https://python-markdown.github.io/) in your build environment, then run the commands below. Replace `build-llvm` with your build directory for a plugin package. Regenerate the HTML after changing the guide or its screenshots.
+
+```powershell
+python -m pip install Markdown
+python -B .\tools\render_manual.py .\build-llvm
+cmake --install build-llvm --prefix .\build-llvm\package
+```
+
+The offline guide embeds the screenshots. Readers can open it with a browser without installing Python.
+
+### Desktop media behavior
+
+SoundTaker decodes MP3 and MP4 audio to 48 kHz, 24-bit PCM WAV. It keeps mono or stereo and downmixes tracks with more channels to stereo. For MP4, the decoded WAV and note timestamps share the same origin, including leading silence for a delayed track.
+
+## Optional Vamp plugin
+
+To build the adapter, use the compiler variable from the Windows build above. The first configuration downloads the pinned open-source Vamp SDK. Install into a separate folder to keep the standalone package independent. [Vamp SDK](https://www.vamp-plugins.org/code-doc/main.html)
+
+```powershell
+cmake -S . -B build-vamp -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON -DSOUNDTAKER_BUILD_DESKTOP=OFF -DSOUNDTAKER_BUILD_VAMP=ON
+cmake --build build-vamp
+ctest --test-dir build-vamp --output-on-failure
+cmake --install build-vamp --prefix .\build-vamp\package
+```
+
+Point your host at the installed `vamp` folder or copy the plugin into a Windows Vamp plugin directory and restart the host. In Sonic Visualiser, open a WAV and choose the **SoundTaker Notes** transform. The adapter emits a Notes layer with a start, duration, and MIDI pitch for each event. Analysis runs offline on up to 30 minutes of mono audio at 44.1 or 48 kHz. McLeod is the default, and YIN is available as a transform parameter.
+
+For one Sonic Visualiser launch, use PowerShell in the repository root and substitute the path to your Sonic Visualiser executable.
+
+```powershell
+$env:VAMP_PATH = (Resolve-Path .\build-vamp\package\vamp).Path
+& 'C:\Program Files\Sonic Visualiser\Sonic Visualiser.exe'
+```
+
+## Optional live plugins
+
+SoundTaker Live passes audio through unchanged and sends note events to the host. It shares the McLeod pitch tracker with the editor and uses a streaming note detector. See [installation and MIDI routing](MANUAL.md#use-soundtaker-live) for host requirements and timing limitations.
+
+The Windows x64 build below uses the same `$compiler` variable as the standalone build. Enabling this option downloads hash-checked LV2, CLAP and VST3 interface sources into the build directory. The resulting plugins are self-contained. Keep the installed license files with redistributed packages. The Vamp option works independently.
+
+```powershell
+cmake -S . -B build-live -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON -DSOUNDTAKER_BUILD_DESKTOP=OFF -DSOUNDTAKER_BUILD_LIVE=ON
+cmake --build build-live
+ctest --test-dir build-live --output-on-failure
+cmake --install build-live --prefix .\build-live\package
+```
+
+The `live-plugins` test loads all three modules and compares note-on and note-off events, repeat detection, audio passthrough and recovery from a full event buffer at 44.1, 48 and 96 kHz. CLAP is tested with both MIDI and native note events.
+
+## Command-line tool
+
+For command-line use, choose a new output directory on each run. Input is mono or stereo PCM WAV at 44.1 or 48 kHz and 16 or 24 bits. `--help` lists controls for tuning, pitch range, sensitivity, minimum note duration and stereo channel. YIN is the CLI default. Use `--detector mpm` for the McLeod Pitch Method.
+
+| File | Use |
+|---|---|
+| `notes.mid` | Edit pitches and timing in a sequencer. Time is encoded at 120 BPM for interchange. |
+| `notes.txt` | Read note names and their start/end times in seconds. |
+| `notes.csv` | Inspect note timing, pitch and review flags in a spreadsheet. |
+| `notes.json` | Keep the detector output with source rate, unquantized sample ranges and analysis settings. |
+| `audacity-labels.txt` | View a draft over the recording. If the selection started at 12.3 seconds on its project timeline, pass `--label-offset 12.3`. |
+
+To use a transcription in Ardour, import the source WAV and `notes.mid` onto separate tracks. Set the session to 120 BPM and align both regions to the same starting point. Loop the recording and audition the MIDI to check pitches, starts, and lengths.
+
+## Reproduce the checks
+
+```powershell
+python -B .\tests\verify.py --write-host-fixture .\build-llvm\host-fixture
+python -B .\tests\verify.py --write-performance-wav .\build-llvm\performance.wav
+```
+
+To score a separate labeled corpus or a corrected MIDI file, substitute your own data paths.
+
+```powershell
+python -B .\tools\evaluate.py .\build-llvm\soundtaker.exe .\corpus\manifest.json .\build-llvm\test-results --split test
+python -B .\tools\evaluate.py score-midi .\corpus\excerpt-truth.csv .\corrected.mid
+```
+
+A corpus manifest is a JSON object with `schema_version: 1`, `kind: "recorded"` or `"synthetic"`, and a `clips` array. For each clip give an `id`, `performer`, `excerpt`, `split` (`dev` or `test`), `wav`, `truth`, `wav_sha256` and `truth_sha256`. Paths are relative to the manifest. Truth CSV uses `start_s,end_s,midi,reattack` where `reattack` is 1 for an annotated repeated attack and 0 otherwise. Use standard A440 MIDI pitch units, allowing fractional semitones. A `synthetic` corpus reports metrics for engineering checks without entering the recorded release gate. `--detector both` is the evaluator default. The independent host fixture includes a reference MIDI and a label file for a WAV placed at 2.5 seconds in Audacity.

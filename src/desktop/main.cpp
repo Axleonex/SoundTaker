@@ -48,6 +48,7 @@ using namespace soundtaker;
 using namespace soundtaker::desktop;
 using Sample = std::uint64_t;
 using Notes = std::vector<Note>;
+constexpr std::size_t max_project_notes = 100000;
 constexpr wchar_t klass[] = L"SoundTakerBeta";
 constexpr int gutter = 78, wave_top = 130, roll_top = 238, row = 18;
 constexpr COLORREF base = RGB(17, 23, 32), tile = RGB(27, 36, 50),
@@ -261,6 +262,8 @@ void copy_source(const fs::path& source,FileStamp stamp,const fs::path& destinat
 }
 
 void save(const fs::path& path,Project& doc) {
+    if(doc.notes.size()>max_project_notes)
+        throw std::runtime_error("A project can store up to 100,000 notes.");
     if(!extension_is(path,L".stk"))
         throw std::runtime_error("Project files must use the .stk extension.");
     if(fs::exists(path)&&fs::equivalent(path,doc.rec.path))
@@ -336,7 +339,7 @@ Project reopen(const fs::path& path,const std::optional<fs::path>& replacement={
         throw invalid();
     if(version==2 && (!(in>>std::quoted(original)) || original.empty() || original.size()>32768))
         throw invalid();
-    if(!(in>>rate>>duration>>fingerprint>>count) || count>100000)
+    if(!(in>>rate>>duration>>fingerprint>>count) || count>max_project_notes)
         throw invalid();
     Project doc;
     doc.notes.reserve(count);
@@ -559,7 +562,7 @@ class Editor {
     HWND window_{};
     mutable DesktopTrace trace_;
     LiveLabels live_;
-    std::wstring status_label_=L"Open a solo guitar WAV, MP3, MP4, or SoundTaker project.";
+    std::wstring status_label_=L"Open audio (Ctrl+O) or a saved project (Ctrl+Shift+O).";
     std::wstring selection_label_=L"No note selected";
     HFONT font_{};
     mutable HDC background_{};
@@ -807,6 +810,10 @@ class Editor {
     }
     void insert(Sample when,int midi) {
         const auto& notes=doc_->notes;
+        if(notes.size()>=max_project_notes) {
+            status(L"This project has reached the limit of 100,000 notes.");
+            return;
+        }
         const auto it=std::lower_bound(notes.begin(),notes.end(),when,
             [](const Note& n,Sample at){return n.start_sample<at;});
         const auto earliest=it==notes.begin()?Sample{0}:std::prev(it)->end_sample;
@@ -1033,11 +1040,11 @@ public:
         x+=9;
         for(const auto& [l,e]:std::array<std::pair<int,int>,3>{{
             {start_label,start_edit},{end_label,end_edit},{pitch_label,pitch_edit}}}) {
-            MoveWindow(control(l),x,44,99,15,TRUE);
-            MoveWindow(control(e),x,60,94,25,TRUE);
+            MoveWindow(control(l),x,42,106,20,TRUE);
+            MoveWindow(control(e),x,63,100,25,TRUE);
             x+=108;
         }
-        MoveWindow(control(apply_note),x,59,60,26,TRUE);
+        MoveWindow(control(apply_note),x,62,60,26,TRUE);
         x=12;
         for(const auto& [id,w]:std::array<std::pair<int,int>,5>{{
             {previous_note,108},{next_note,86},{hear_source,100},{show_exports,145},{save_as,78}}}) {
@@ -1117,7 +1124,7 @@ public:
                 return result;
             });
             operation_=Operation::transcribe;
-            status(L"Analyzing the WAV locally...");
+            status(L"Transcribing the recording locally...");
             break;
         }
         case play_wav: play(); break;
@@ -1172,7 +1179,12 @@ public:
                     snapshot();
                     doc_->notes=std::move(result.notes);
                     fit_pitch();
-                    status(L"Draft ready. "+std::to_wstring(doc_->notes.size())+L" notes.");
+                    const auto count=doc_->notes.size();
+                    if(count==0)
+                        status(L"No notes detected. Try an isolated melody or double-click the roll to add a note.");
+                    else
+                        status(L"Draft ready. "+std::to_wstring(count)+(count==1?L" note.":L" notes.")+
+                               L" Select a note to review it, or choose Export.");
                     focus_after=doc_->notes.empty()?play_wav:next_note;
                     trace_.mark("draft_ready",static_cast<double>(doc_->notes.size()));
                 } else {
@@ -1276,9 +1288,11 @@ public:
     void draw(HDC dc,RECT r) const {
         fill(dc,r,base);
         if(!doc_) {
-            label(dc,L"SoundTaker", {24,113,r.right-24,143},ink);
-            label(dc,L"Open solo guitar audio to generate and edit a transcription.",
-                  {24,148,r.right-24,175},sub);
+            label(dc,L"Transcribe a solo guitar recording", {24,151,r.right-24,180},ink);
+            label(dc,L"Choose Open audio, then Transcribe. Use a melody with one note sounding at a time.",
+                  {24,184,r.right-24,212},sub);
+            label(dc,L"WAV opens directly. MP3 and MP4 require a separate FFmpeg installation.",
+                  {24,214,r.right-24,242},sub);
             return;
         }
         const auto& rec=doc_->rec;
@@ -1322,8 +1336,9 @@ public:
         for(auto tick=((origin_+step-1)/step)*step;tick<=origin_+visible_;tick+=step) {
             const auto x=xpos(tick);
             stroke(dc,grid,x,roll_top,x,bottom());
-            label(dc,seconds(tick,rec.info.sample_rate,step<rec.info.sample_rate?2:0)+L" s",
-                  {x+3,wave_top,x+84,wave_top+20},sub);
+            if(x+84<=right())
+                label(dc,seconds(tick,rec.info.sample_rate,step<rec.info.sample_rate?2:0)+L" s",
+                      {x+3,wave_top,x+84,wave_top+20},sub);
         }
         if(loop_||drag_==Drag::loop) {
             for(const auto edge:{loop_range_.first,loop_range_.second})
@@ -1345,9 +1360,11 @@ public:
                 rightmost[static_cast<std::size_t>(n.midi)]=hi;
             }
             const int y=ypos(n.midi);
-            fill(dc,{first,y+2,hi,y+row-2},current?hot:accent);
+            // Keep adjacent strikes of a repeated pitch visually distinct.
+            const int end=hi-x>4?hi-1:hi;
+            fill(dc,{first,y+2,end,y+row-2},current?hot:accent);
             if(n.review!=Review::none&&hi-x>4)
-                fill(dc,{hi-3,y+3,hi-1,y+row-3},base);
+                fill(dc,{end-3,y+3,end-1,y+row-3},base);
             if(hi-x>27)label(dc,wide(note_name(n.midi)),{x+3,y,hi,y+row},base);
         };
         const auto& notes=doc_->notes;
@@ -1404,17 +1421,24 @@ public:
         } else {
             active_pitch_=pitch(y);
             selected_.reset();
-            for(std::size_t i=0;i<doc_->notes.size();++i) {
-                const auto& n=doc_->notes[i];
-                if(n.midi!=active_pitch_||x<xpos(n.start_sample)-2||
-                   x>std::max(xpos(n.end_sample),xpos(n.start_sample)+3)+2)continue;
-                selected_=i;
-                preview_=n;
-                drag_=x>=xpos(n.end_sample)-5&&xpos(n.end_sample)-xpos(n.start_sample)>8
-                    ?Drag::resize:Drag::move;
-                break;
+            // The notes are disjoint and sorted. Limit hit testing to the click
+            // neighborhood and prefer a visible note over its neighbor's margin.
+            const auto& notes=doc_->notes;
+            auto it=std::lower_bound(notes.begin(),notes.end(),sample(x-5),
+                [](const Note& note,Sample at){return note.end_sample<at;});
+            for(;it!=notes.end() && xpos(it->start_sample)<=x+2;++it) {
+                if(it->midi!=active_pitch_) continue;
+                const int left=xpos(it->start_sample), right_edge=xpos(it->end_sample);
+                if(x>std::max(right_edge,left+3)+2) continue;
+                const bool inside=x>=left && x<right_edge;
+                if(!selected_ || inside) selected_=static_cast<std::size_t>(it-notes.begin());
+                if(inside) break;
             }
-            if(!selected_)seek(anchor_);
+            if(selected_) {
+                preview_=notes[*selected_];
+                const int edge=xpos(preview_.end_sample);
+                drag_=x>=edge-5 && edge-xpos(preview_.start_sample)>8 ? Drag::resize : Drag::move;
+            } else seek(anchor_);
         }
         if(drag_!=Drag::none)SetCapture(window_);
         refresh();

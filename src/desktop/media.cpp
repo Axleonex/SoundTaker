@@ -77,8 +77,10 @@ fs::path converter_tool(const wchar_t* name) {
     executable.resize(length);
     const auto tool = fs::path(executable).parent_path() / L"ffmpeg" / name;
     if (!fs::is_regular_file(tool))
-        throw std::runtime_error("MP3 and MP4 import requires FFmpeg. Set SOUNDTAKER_FFMPEG_DIR "
-                                 "to the folder containing ffmpeg.exe and ffprobe.exe, then restart SoundTaker.");
+        throw std::runtime_error("MP3 and MP4 import requires FFmpeg. Copy the contents of its bin folder "
+                                 "into the ffmpeg folder beside SoundTakerDesktop.exe, or set "
+                                 "SOUNDTAKER_FFMPEG_DIR to the folder containing ffmpeg.exe and ffprobe.exe. "
+                                 "You can also open a PCM WAV directly.");
     return tool;
 }
 

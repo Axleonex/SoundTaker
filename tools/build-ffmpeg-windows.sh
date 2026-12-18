@@ -35,7 +35,7 @@ cp COPYING.LGPLv2.1 "$package"
 cp "$source_archive" "$package/ffmpeg-9.1.tar.xz"
 cp "$script" "$package/build-ffmpeg-windows.sh"
 {
-    printf 'SoundTaker bundles FFmpeg 9.1 under GNU LGPL 2.1 or later.\n'
+    printf 'Optional external FFmpeg 9.1 build under GNU LGPL 2.1 or later.\n'
     printf 'Upstream source https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz\n'
     printf 'Source SHA-256 %s\n\n' "$expected"
     printf 'The source archive is unmodified. This folder includes source and build script.\n'

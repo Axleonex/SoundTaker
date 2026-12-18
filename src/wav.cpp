@@ -54,7 +54,9 @@ WavReader::WavReader(const std::filesystem::path& path, Channel channel)
         const auto size = dword(chunk.data() + 4);
         const auto payload = position + 8;
         const auto next = payload + size + size % 2;
-        if (next > riff_end) {
+        // Some writers omit the pad byte after the last odd-sized PCM chunk.
+        // The entire declared payload must still fit inside the RIFF container.
+        if (payload + size > riff_end) {
             throw std::runtime_error("WAV chunk extends beyond the container");
         }
         if (chunk_is(chunk.data(), "fmt ") && !format_found) {
@@ -95,7 +97,7 @@ WavReader::WavReader(const std::filesystem::path& path, Channel channel)
         }
         position = next;
     }
-    if (!format_found || data_start_ == 0 || data_size % bytes_per_frame_ != 0) {
+    if (!format_found || data_start_ == 0 || data_size == 0 || data_size % bytes_per_frame_ != 0) {
         throw std::runtime_error("WAV has no complete PCM data chunk");
     }
     info_.samples = data_size / bytes_per_frame_;

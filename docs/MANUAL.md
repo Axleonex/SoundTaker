@@ -1,78 +1,163 @@
-# SoundTaker Windows manual
+# SoundTaker for Windows
 
-SoundTaker turns a recording into an editable piano roll with pitches, starts, and ends. Start with an isolated guitar melody or bass line with one note sounding at a time. Chords, backing tracks, and overlapping notes usually need more correction. Transcription runs on your computer.
+Follow the five steps below to turn a guitar recording into a MIDI file. The example uses a short melody with four notes. You can follow along with your own recording.
 
-## Install and open
+[MP3 and MP4](#open-mp3-and-mp4-files) · [Export formats](#choose-an-export-format) · [Shortcuts](#keyboard-shortcuts) · [Live plugins](#use-soundtaker-live) · [Vamp](#use-vamp-in-sonic-visualiser) · [Troubleshooting](#troubleshooting)
 
-1. Get the SoundTaker Windows x64 standalone ZIP.
-2. In File Explorer, right-click the ZIP, choose **Extract All**, and extract it to a folder you can keep.
-3. Open the extracted folder and run **SoundTakerDesktop.exe**.
+## Before you start
 
-The portable beta runs from its folder on 64-bit Windows. The executable is unsigned. Remove the extracted app folder when you no longer need it, keeping any projects and WAVs you saved there.
+On 64-bit Windows, get the **Standalone** ZIP from [SoundTaker releases](https://github.com/Axleonex/SoundTaker/releases). Under **Assets**, choose the file with **Standalone** in its name. The source code ZIP is for developers.
 
-## Make your first transcription
+Right-click the ZIP, choose **Extract All**, and open **SoundTakerDesktop.exe** in the extracted folder. There’s no installer. The Windows beta is unsigned.
 
-1. Click **Open audio** and select a WAV. If you've [set up FFmpeg](#open-mp3-and-mp4-files), you can also select an MP3 or MP4. When an MP4 has several audio tracks, pick the track you want.
-2. Click **Transcribe**. The waveform shows the recording. Each block on the piano roll is a detected note. Higher rows represent higher pitches, and the width of a block shows how long the note lasts.
-3. Use **Play** to listen to the recording. Select a note and click **Hear source** to hear its part of the recording, or click **Audition** to hear a reference tone for the selected pitch.
-4. Correct the draft before exporting. Use **Previous note** and **Next note** to work through it. Check notes marked **Check pitch** against the recording.
-5. Click **Save project** to keep your editable draft, then use **Export** to create the files for your other programs.
+For your first try, use a short recording of one guitar playing one note at a time. A clean melody works better than a song with chords, drums or several instruments. The desktop app accepts up to **20 minutes** of audio.
 
-SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. For a long or busy recording, use a shorter excerpt or an isolated track if available.
+## 1. Open your recording
 
-### Open MP3 and MP4 files
+Click **Open audio** in the top left and choose a WAV file. A green waveform appears when the recording is ready. Use **Open project** only when you want to return to a saved SoundTaker project.
 
-Get a separate open-source Windows FFmpeg build with both `ffmpeg.exe` and `ffprobe.exe`. The build must support the audio codec in your file, such as AAC for many MP4s. In PowerShell, set `SOUNDTAKER_FFMPEG_DIR` to the full path of their folder and launch SoundTaker from that session. You can also save this setting as a Windows user environment variable for future launches. [FFmpeg downloads](https://ffmpeg.org/download.html)
+![The Open audio button is outlined in yellow at the top left of the window.](images/open.png)
 
-```powershell
-# Run from the extracted SoundTaker folder. Adjust the FFmpeg path.
-$env:SOUNDTAKER_FFMPEG_DIR = 'C:\Tools\ffmpeg\bin'
-.\SoundTakerDesktop.exe
+WAV files open directly. For an MP3 or MP4, [set up FFmpeg](#open-mp3-and-mp4-files) first. If the video has several audio tracks, choose the one with your melody.
+
+## 2. Transcribe the melody
+
+Click **Transcribe** once and wait for **Draft ready** at the bottom of the window. You can play the recording with **Play** and stop it with **Stop**.
+
+![The Transcribe button is highlighted above the waveform of the open guitar recording.](images/transcribe.png)
+
+Each block in the grid below the waveform is a note. Read from left to right. Higher blocks mean higher pitches, and longer blocks mean longer notes. Two blocks side by side on the same row can mean the same note was played twice.
+
+## 3. Listen to a note
+
+1. Click a block. It turns gold. Here the second note is **E3**, starting at **0.540 seconds**.
+2. Click **Hear source** to hear that part of your recording.
+3. Click **Audition** to hear a steady tone at the detected pitch. Compare the pitch, even if the tone sounds different from your guitar.
+
+![Callout 1 marks the selected E3 block. Callout 2 marks Hear source. Callout 3 marks Audition.](images/listen.png)
+
+Use **Previous note** and **Next note** to move through the draft. Give notes marked **Check pitch** an extra listen.
+
+## 4. Correct the draft
+
+Drag a block up or down to change pitch, or left or right to change when it starts. Drag its **right edge** to change its length. Notes cannot overlap.
+
+**Try a one-step change.** Click any note in your draft. With the grid selected, press **Ctrl+Up** to raise it by one semitone. In this example E3 becomes F3, and **MIDI pitch** changes from 52 to 53. Press **Ctrl+Z** to undo the change.
+
+![The edited note reads F3. The MIDI pitch field shows 53 beside the Apply button.](images/correct.png)
+
+To enter values directly, change **Start (seconds)**, **End (seconds)** or **MIDI pitch**, then click **Apply**. The end must come after the start. MIDI pitch 60 is middle C.
+
+| To do this | Use these controls |
+| --- | --- |
+| Add a missing note | Double-click an empty spot in the grid, or click **Add** at the current playback position. |
+| Remove an extra note | Select it and click **Delete**. Click **Undo** to put it back. |
+| Check a short passage | Hold **Shift** and drag across the waveform. The button changes to **Loop on**. Click **Play** to repeat the passage. Click **Loop on** to turn looping off. |
+| See short notes more clearly | Use **Zoom in** and the horizontal scroll bar. Click **Zoom out** to see more of the recording. |
+
+## 5. Save your work and export MIDI
+
+1. Click **Save project** and choose a name for your `.stk` project. This is the file you’ll reopen to keep editing.
+2. Click **Export** to see the available file types.
+3. Choose **MIDI (.mid)**, pick a folder and save the file. Click **Open export folder** to find it.
+
+![Callout 1 marks Save project. Callout 2 marks Export. Callout 3 marks MIDI at the top of the menu.](images/save-export.png)
+
+**MIDI tells an instrument which notes to play.** To hear them in another music program, import the file on a track with an instrument. To take the original sound with you, also export **Source audio (.wav)**.
+
+## Reopen or move a project
+
+Choose **Open project** and select your `.stk` file. Keep the linked WAV with it. The project stores the edits, and SoundTaker uses the WAV for playback.
+
+- **Started with a WAV?** Keep the original WAV.
+- **Started with an MP3 or MP4?** SoundTaker saves a playable WAV next to the project. Keep that WAV with the `.stk` file.
+- **Moved the recording?** When prompted, select the matching WAV and save the project again to update the link.
+
+Use **Save as** to keep a second version. Clicking **Transcribe** again replaces the draft after confirmation. **Undo** restores the previous notes.
+
+## Choose an export format
+
+| I want to… | Choose from **Export** |
+| --- | --- |
+| Edit notes in a sequencer or notation program | **MIDI (.mid)**. The file uses a 120 BPM timeline and the same playback strength for every note. |
+| See note names and times in Audacity | **Audacity labels (.txt)**. Open the matching WAV in Audacity, then choose **File → Import → Labels**. |
+| Check pitches and times in a spreadsheet | **Note table (.csv)**. This also includes review flags. |
+| Keep a playable recording | **Source audio (.wav)**. For video, this is the audio track you selected. |
+| Save all five note files together | **All note formats (folder)**. Enter a new folder name for MIDI, labels, CSV, JSON and a plain-text note list. Export the WAV separately. |
+| Use the results in a script | **Note data (.json)**. Includes sample positions, recording details and analysis settings. |
+
+**Keep MIDI and audio in sync.** In the other program, set the project tempo to 120 BPM and place both files at the same starting point. This tempo preserves the timing of the notes. It does not estimate the song’s tempo.
+
+## Open MP3 and MP4 files
+
+You can skip this setup if you use WAV files. For MP3 and MP4, SoundTaker needs two programs from [FFmpeg for Windows](https://ffmpeg.org/download.html).
+
+1. Extract a Windows FFmpeg build that includes both `ffmpeg.exe` and `ffprobe.exe`. Open its `bin` folder.
+2. In the folder containing `SoundTakerDesktop.exe`, create a folder named `ffmpeg`.
+3. Copy the **contents** of `bin`, including any DLLs, into `ffmpeg`. Check that both programs are directly inside it.
+4. Restart SoundTaker and click **Open audio**. Choose the MP3 or MP4.
+
+```text
+SoundTakerDesktop.exe
+ffmpeg/
+    ffmpeg.exe
+    ffprobe.exe
 ```
 
-## Edit notes and check timing
+Already have FFmpeg? You can set the Windows environment variable `SOUNDTAKER_FFMPEG_DIR` to the folder containing both programs. This setting takes priority over the folder beside the app.
 
-- Select a block in the piano roll. Drag its body to move it in time or change its pitch. Drag its right edge to change the end time.
-- For precise edits, enter **Start (seconds)**, **End (seconds)**, or **MIDI pitch**, then click **Apply**. MIDI pitch 60 is middle C. The end time must be after the start time.
-- Use **Zoom in**, **Zoom out**, and the horizontal scroll bar to inspect a passage. Hold Shift and drag across the waveform to set a loop range, then turn on **Loop** to repeat it.
-- Use **Add** or **Delete** to adjust the draft. **Undo** and **Redo** step through edits.
+## Use SoundTaker Live
+
+Choose the **Live** ZIP to send notes to another program while audio plays. Your program must support one of the formats below **and** let you record note output from an audio effect. If it can’t, [export MIDI from the desktop app](#5-save-your-work-and-export-midi).
+
+Extract the ZIP and install **one** format in a folder your music program scans for plugins.
+
+| Format | Copy this | Audio track |
+| --- | --- | --- |
+| LV2 | The entire `SoundTaker.lv2` folder, including both TTL files | Stereo |
+| CLAP | `SoundTaker.clap` | Stereo |
+| VST3 | `SoundTaker.vst3` | Mono or stereo |
+
+1. Rescan plugins or restart your music program. Add **SoundTaker Live** as an effect on the guitar audio track.
+2. Create a separate MIDI or instrument track. Select the effect’s **Notes** output as its input. Enable recording on that track.
+3. Start recording and play the melody. Leave a moment of silence after the last note so it can end. Keep the instrument’s audio out of the guitar track to avoid feedback.
+4. Stop and review the recorded notes in your music program. The effect passes the audio through without changing it. It has no separate editor window.
+
+The plugin sends notes on channel 1 at a fixed velocity. Notes may start a few tens of milliseconds late because the plugin needs to hear each pitch first. For more precise timing, use the standalone app or Vamp.
+
+## Use Vamp in Sonic Visualiser
+
+1. Extract the **Vamp** ZIP. Copy `soundtaker-vamp.dll` from the `vamp` folder into a Vamp plugin folder that Sonic Visualiser scans.
+2. Restart Sonic Visualiser and open a mono WAV at 44.1 or 48 kHz, up to 30 minutes long.
+3. Choose the **SoundTaker Notes** transform. The new Notes layer shows the pitch, start and duration of each detected note.
+
+## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+O | Open audio |
-| Ctrl+Shift+O | Open a SoundTaker project |
-| Ctrl+S | Save the project |
+| Ctrl+O / Ctrl+Shift+O | Open audio / open project |
+| Ctrl+S / Ctrl+Shift+S | Save / save as |
 | Ctrl+E | Open the export menu |
-| Ctrl+Left / Ctrl+Right | Select the previous or next note |
-| Ctrl+Z / Ctrl+Y | Undo or redo |
-| Space | Toggle playback when the piano roll has focus |
+| Ctrl+Left / Ctrl+Right | Select the previous / next note |
+| Ctrl+Up / Ctrl+Down | Raise / lower the selected note by one semitone |
+| Ctrl+Page Up / Ctrl+Page Down | Move back / forward a quarter second |
+| `Ctrl+[` / `Ctrl+]` | Set the loop start / end at the playhead |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Space | Start or stop playback when the grid has focus |
 
-## Save and move projects
-
-A `.stk` file stores your notes and links to the WAV SoundTaker uses for playback. When you save a project from an MP3 or MP4, SoundTaker writes its decoded WAV beside the project. Move or share those two files together. For a project opened from a PCM WAV, keep that original WAV available. If SoundTaker asks you to locate a missing WAV, choose the matching recording and save the project again to keep the updated link.
-
-## Export to other programs
-
-| Choose | Use it for |
-| --- | --- |
-| **MIDI (.mid)** | Import an editable note track into a DAW or sequencer. The file uses 120 BPM and fixed velocity. Use 120 BPM and align the WAV and MIDI to the same starting point to keep their timing lined up. |
-| **Audacity labels (.txt)** | Open the source WAV in Audacity, then choose **File → Import → Labels** and select the text file. Each label marks a note span and pitch name. [Audacity manual](https://manual.audacityteam.org/man/importing_and_exporting_labels.html) |
-| **Note table (.csv)** | Open in a spreadsheet to inspect pitch, start, end, and review markers. |
-| **Source audio (.wav)** | Copy the recording software can play. With imported video, this is the decoded version of the audio track you chose and shares the notes' timeline. |
-| **All note formats (folder)** | Save MIDI, Audacity labels, CSV, JSON, and a plain-text note table together. Choose a new folder name. |
-| **Note data (.json)** | Export sample positions, source metadata, and analysis settings for scripts. |
-
-Choose **Open export folder** to find the output. To open the audio and the transcription together in another program, export both **MIDI** and **Source audio**, then import them at the same start point.
+Press **Tab** to move between controls. **Space** activates a focused button. In a text field, editing shortcuts apply to the text.
 
 ## Troubleshooting
 
-| What you see | What to check |
+| Problem | What to try |
 | --- | --- |
-| SoundTaker asks for FFmpeg | [Set up FFmpeg](#open-mp3-and-mp4-files) and restart SoundTaker, or open a PCM WAV. |
-| The MP4 contains no audio tracks | Choose a video file with an audio track. |
-| The selected track will not decode | Try another track, [configure a compatible FFmpeg build](#open-mp3-and-mp4-files), or open the audio as a PCM WAV. |
-| A saved project asks for a WAV | Locate the original WAV or the decoded WAV that was saved next to the project. |
-| Notes look wrong | Play the selected passage, check for overlapping voices or background sounds, and correct the draft. Starting from a clean solo track generally helps. |
-| Export cannot write the destination | Choose a writable folder. For **All note formats**, give the export a new folder name. |
+| A WAV won’t open | Use a nonempty 16-bit or 24-bit PCM WAV at 44.1 or 48 kHz, mono or stereo, up to 20 minutes long. |
+| The app asks for FFmpeg | [Check the two program files](#open-mp3-and-mp4-files), restart SoundTaker or use a WAV. |
+| An MP4 won’t open | Check that it contains audio. Try another track or an FFmpeg build that supports the audio format, such as AAC. |
+| Notes are missing or sound wrong | Try a cleaner solo recording. Listen to each note and add or adjust blocks as needed. |
+| A note won’t move | Check whether it would overlap another note. Shorten the neighboring note first. |
+| A project asks for a WAV | [Locate the linked recording](#reopen-or-move-a-project). |
+| Export fails | Choose a folder you can write to. For **All note formats**, give the new folder a name that doesn’t already exist. |
+| Live passes audio but records no notes | Check the destination track’s input and recording button. If your program doesn’t expose plugin notes, use the desktop MIDI export. |
 
-The standalone ZIP also includes a [command-line transcriber](../README.md#command-line-tool). See the [optional Vamp plugin instructions](../README.md#optional-vamp-plugin) to build the adapter for Sonic Visualiser and other Vamp hosts.
+The editor supports up to 100,000 notes in one project. To remove SoundTaker, keep your projects and WAVs somewhere safe, then remove the extracted application folder.

@@ -216,6 +216,22 @@ def verify(executable, temporary):
     assert not missing.exists()
     assert "right channel" in run_cli(executable, silence, missing, "--channel", "right", ok=False)
 
+    odd = temporary / "odd-mono-24.wav"
+    make_wave(odd, HOST_NOTES, width=3, seconds=96001 / 48000)
+    output = temporary / "odd-exports"
+    data = run_cli(executable, odd, output)
+    assert data["source"]["sample_count"] == 96001
+    check_exports(data, output, HOST_NOTES, 0)
+    # Keep the RIFF size consistent while truncating the actual PCM payload.
+    truncated = bytearray(odd.read_bytes()[:-1])
+    struct.pack_into("<I", truncated, 4, len(truncated) - 8)
+    bad.write_bytes(truncated)
+    assert "beyond the container" in run_cli(executable, bad, missing, ok=False)
+    empty = temporary / "empty.wav"
+    make_wave(empty, (), seconds=0)
+    assert "no complete PCM" in run_cli(executable, empty, missing, ok=False)
+    assert not missing.exists()
+
     # Verify maximum matching with a case in which greedy assignment loses a match.
     assert len(match([Note(0.10, 0.2, 52), Note(0.14, 0.2, 52)],
                      [Note(0.14, 0.2, 52), Note(0.06, 0.2, 52)], lambda *_: True)) == 2

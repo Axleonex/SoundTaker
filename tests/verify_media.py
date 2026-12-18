@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -71,6 +72,16 @@ def verify(executable, ffmpeg, root):
     external_env = dict(unconfigured_env, SOUNDTAKER_FFMPEG_DIR=str(ffmpeg.parent))
     invalid_env = dict(unconfigured_env, SOUNDTAKER_FFMPEG_DIR=str(root / "missing-converter"))
     mp3, mp4, mp3_mp4, silent = fixtures(ffmpeg, root)
+    # A developer may already have installed a converter beside the app.
+    # Isolate the missing-converter check from that installation.
+    standalone_exe = executable
+    if (executable.parent / "ffmpeg" / "ffprobe.exe").is_file():
+        standalone = root / "standalone"
+        standalone.mkdir()
+        standalone_exe = standalone / executable.name
+        shutil.copyfile(executable, standalone_exe)
+        for library in executable.parent.glob("*.dll"):
+            shutil.copyfile(library, standalone / library.name)
     corrupt = root / "Broken.MP4"
     corrupt.write_bytes(b"This is not an MP4")
     for name, source, track, pitch, onset in (
@@ -94,11 +105,9 @@ def verify(executable, ffmpeg, root):
         ("invalid-converter", mp4, 0, "Set SOUNDTAKER_FFMPEG_DIR", invalid_env),
         ("missing-converter", mp4, 0, "MP3 and MP4 import requires FFmpeg", unconfigured_env),
     ):
-        # Older build directories may still have a manually supplied sibling converter.
-        if name == "missing-converter" and (executable.parent / "ffmpeg" / "ffprobe.exe").is_file():
-            continue
+        program = standalone_exe if name == "missing-converter" else executable
         output = root / f"failed-{name}"
-        run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
+        run = subprocess.run([program, "--verify-media", source, output, str(track)], timeout=45,
                              env=environment)
         assert run.returncode != 0
         assert phrase in (output / "error.txt").read_text()
