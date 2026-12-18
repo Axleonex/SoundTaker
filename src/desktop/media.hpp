@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -26,7 +25,6 @@ struct AudioTrack {
     unsigned channels;
     std::string codec;
     std::string language;
-    std::int64_t start_time{};
 };
 
 bool extension_is(const fs::path& path, const wchar_t* extension);

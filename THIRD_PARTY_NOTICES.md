@@ -4,13 +4,13 @@ The [SoundTaker license](LICENSE) covers SoundTaker's original code and document
 
 ## LLVM-MinGW runtime
 
-Portable Windows builds configured with `SOUNDTAKER_OPEN_WINDOWS_RUNTIME` link the LLVM and MinGW-w64 runtime code statically. The package includes LLVM's Apache 2.0 license with LLVM exceptions, the MinGW-w64 runtime notices, and the winpthreads notice in `licenses`. Windows supplies the Universal C Runtime and media services. [LLVM license](https://llvm.org/LICENSE.txt) [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)
+Portable Windows builds configured with `SOUNDTAKER_OPEN_WINDOWS_RUNTIME` link the LLVM and MinGW-w64 runtime code statically. The package includes LLVM's Apache 2.0 license with LLVM exceptions, the MinGW-w64 runtime notices, and the winpthreads notice in `licenses`. Windows supplies the Universal C Runtime and operating system APIs. [LLVM license](https://llvm.org/LICENSE.txt) [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)
 
 ## FFmpeg 9.1
 
 SoundTaker uses FFmpeg for MP3 decoding, MP4 container handling, and PCM conversion. The Windows ZIP includes the converter, shared libraries, LGPL 2.1 license text, exact unmodified source archive, and build instructions in its `ffmpeg` folder. The packaged FFmpeg build disables AAC and Dolby audio decoders, GPL and nonfree components, and network protocols. [FFmpeg license](https://ffmpeg.org/legal.html)
 
-SoundTaker opens MP4 audio through the Media Foundation APIs provided by Windows. The Windows ZIP contains SoundTaker's API integration code as compiled into the app. Windows media components are provided by the installed operating system.
+MP4 audio decoding uses FFmpeg. Importing AAC or another codec outside the bundled build requires a separately obtained FFmpeg build with the appropriate decoder. [FFmpeg download options](https://ffmpeg.org/download.html)
 
 ## Vamp Plugin SDK 2.10
 

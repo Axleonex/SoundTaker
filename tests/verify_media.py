@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,7 @@ def fixtures(ffmpeg, root):
     make_wave(second, [Note(0.4, 0.9, 57)], rate=44100)
     mp3 = root / "Guitare \u266a & takes.MP3"
     mp4 = root / "Two tracks \u65e5.mp4"
+    bundled_mp4 = root / "MP3 track.mp4"
     silent = root / "Video only.mp4"
     color = "color=s=96x64:r=20:d=3"
     encode("-i", first, "-c:a", "libmp3lame", "-b:a", "128k", mp3)
@@ -30,7 +32,8 @@ def fixtures(ffmpeg, root):
            "-map", "0:v:0", "-map", "1:a:0", "-map", "2:a:0", "-c:v", "mpeg4", "-c:a", "aac",
            "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=jpn", mp4)
     encode("-f", "lavfi", "-i", color, "-c:v", "mpeg4", silent)
-    return mp3, mp4, silent
+    encode("-f", "lavfi", "-i", color, "-i", first, "-c:v", "mpeg4", "-c:a", "libmp3lame", bundled_mp4)
+    return mp3, mp4, bundled_mp4, silent
 
 
 def verify_exports(output, source, pitch, onset):
@@ -68,26 +71,33 @@ def verify(executable, ffmpeg, root):
                       if line.startswith(" A") and len(line.split()) > 2}
     assert "mp3float" in audio_decoders and "pcm_s16le" in audio_decoders, audio_decoders
     assert not audio_decoders.intersection({"aac", "aac_latm", "ac3", "eac3"}), audio_decoders
-    mp3, mp4, silent = fixtures(ffmpeg, root)
+    bundled_env = os.environ.copy()
+    bundled_env.pop("SOUNDTAKER_FFMPEG_DIR", None)
+    aac_env = dict(bundled_env, SOUNDTAKER_FFMPEG_DIR=str(ffmpeg.parent))
+    mp3, mp4, bundled_mp4, silent = fixtures(ffmpeg, root)
     corrupt = root / "Broken.MP4"
     corrupt.write_bytes(b"This is not an MP4")
-    for name, source, track, pitch, onset in (
-        ("mp3", mp3, 0, 52, 0.4),
-        ("mp4-first", mp4, 0, 52, 0.4),
-        ("mp4-delayed", mp4, 1, 57, 0.75),
+    for name, source, track, pitch, onset, environment in (
+        ("mp3", mp3, 0, 52, 0.4, bundled_env),
+        ("mp4-bundled", bundled_mp4, 0, 52, 0.4, bundled_env),
+        ("mp4-first", mp4, 0, 52, 0.4, aac_env),
+        ("mp4-delayed", mp4, 1, 57, 0.75, aac_env),
     ):
         output = root / name
         original = hashlib.sha256(source.read_bytes()).hexdigest()
-        run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45)
+        run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
+                             env=environment)
         message = output / "error.txt"
         assert run.returncode == 0, message.read_text() if message.exists() else run
         verify_exports(output, source, pitch, onset)
         assert hashlib.sha256(source.read_bytes()).hexdigest() == original
-    for source, track, phrase in ((silent, 0, "no audio tracks"),
-                                  (corrupt, 0, "Could not read"),
-                                  (mp4, 2, "out of range")):
-        output = root / f"failed-{source.stem}"
-        run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45)
+    for name, source, track, phrase in (("video-only", silent, 0, "no audio tracks"),
+                                       ("corrupt", corrupt, 0, "Could not read"),
+                                       ("bad-index", mp4, 2, "out of range"),
+                                       ("bundled-aac", mp4, 0, "SOUNDTAKER_FFMPEG_DIR")):
+        output = root / f"failed-{name}"
+        run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
+                             env=bundled_env)
         assert run.returncode != 0
         assert phrase in (output / "error.txt").read_text()
         assert len(list(output.iterdir())) == 1

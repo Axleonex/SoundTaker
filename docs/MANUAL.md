@@ -6,7 +6,7 @@ SoundTaker turns a recording into an editable piano roll with pitches, starts, a
 
 1. Open [SoundTaker Releases](https://github.com/axleonex/SoundTaker/releases) and download the Windows x64 ZIP from **Assets**.
 2. In File Explorer, right-click the ZIP, choose **Extract All**, and extract it to a folder you can keep.
-3. Open the extracted folder and run **SoundTakerDesktop.exe**. Keep the `ffmpeg` folder beside the executable so the app can open MP3 and MP4 files.
+3. Open the extracted folder and run **SoundTakerDesktop.exe**. Keep the `ffmpeg` folder beside the executable for MP3 and MP4 import.
 
 The portable beta runs from its folder on 64-bit Windows. The executable is unsigned. Remove the extracted app folder when you no longer need it, keeping any projects and WAVs you saved there.
 
@@ -18,7 +18,17 @@ The portable beta runs from its folder on 64-bit Windows. The executable is unsi
 4. Correct the draft before exporting. Use **Previous note** and **Next note** to work through it. Check notes marked **Check pitch** against the recording.
 5. Click **Save project** to keep your editable draft, then use **Export** to create the files for your other programs.
 
-SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. The included converter handles MP3. MP4 uses the decoders available through Windows Media Foundation, including AAC on standard Windows installations. For a long or busy recording, use a shorter excerpt or an isolated track if available. [Windows audio format support](https://learn.microsoft.com/en-us/windows/win32/medfound/supported-media-formats-in-media-foundation)
+SoundTaker accepts recordings up to 20 minutes. Direct WAV input supports mono or stereo 16-bit or 24-bit PCM at 44.1 or 48 kHz. The included FFmpeg build decodes MP3 and supported PCM audio, including when it is in an MP4. For a long or busy recording, use a shorter excerpt or an isolated track if available.
+
+### Open MP4 files with AAC audio
+
+For AAC or another codec outside the bundled build, get an open-source Windows FFmpeg build that supports it. The build must contain both `ffmpeg.exe` and `ffprobe.exe`. Set `SOUNDTAKER_FFMPEG_DIR` to their folder before starting SoundTaker. The selected build handles all MP3 and MP4 imports in that session. [FFmpeg downloads](https://ffmpeg.org/download.html)
+
+```powershell
+# Run from the extracted SoundTaker folder. Adjust the FFmpeg path.
+$env:SOUNDTAKER_FFMPEG_DIR = 'C:\Tools\ffmpeg\bin'
+.\SoundTakerDesktop.exe
+```
 
 ## Edit notes and check timing
 
@@ -59,9 +69,8 @@ Choose **Open export folder** to find the output. To open the audio and the tran
 | What you see | What to check |
 | --- | --- |
 | The converter is missing | Extract the entire Windows ZIP and launch the app from that folder. |
-| Windows Media Foundation is required | Open a PCM WAV or an MP3, or install Microsoft's Media Feature Pack if your Windows N edition lacks media support. [Microsoft support](https://support.microsoft.com/windows/media-feature-pack-for-windows-n-8622b390-4ce6-43c9-9b42-549e5328e407) |
 | The MP4 contains no audio tracks | Choose a video file with an audio track. |
-| The selected track will not decode | Try another track. If the file uses an unsupported codec, export its audio as a compatible PCM WAV and open the WAV. |
+| The selected track will not decode | Try another track, [configure a compatible FFmpeg build](#open-mp4-files-with-aac-audio), or open the audio as a PCM WAV. |
 | A saved project asks for a WAV | Locate the original WAV or the decoded WAV that was saved next to the project. |
 | Notes look wrong | Play the selected passage, check for overlapping voices or background sounds, and correct the draft. Starting from a clean solo track generally helps. |
 | Export cannot write the destination | Choose a writable folder. For **All note formats**, give the export a new folder name. |
