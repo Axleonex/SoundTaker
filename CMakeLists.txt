@@ -41,6 +41,8 @@ endif()
 
 set(soundtaker_targets soundtaker_core soundtaker)
 install(TARGETS soundtaker RUNTIME DESTINATION .)
+install(FILES docs/app/NOTICE.txt DESTINATION docs/app)
+install(FILES docs/app/SoundTaker.ny DESTINATION Audacity)
 install(FILES README.md LICENSE THIRD_PARTY_NOTICES.md DESTINATION .)
 install(FILES docs/MANUAL.md docs/DEVELOPMENT.md DESTINATION docs)
 install(DIRECTORY docs/images DESTINATION docs FILES_MATCHING PATTERN "*.jpg" PATTERN "*.png")

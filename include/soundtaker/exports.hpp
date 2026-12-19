@@ -10,7 +10,7 @@ inline constexpr std::string_view engine_version = "0.1.0";
 
 [[nodiscard]] std::string note_name(int midi);
 
-enum class NoteExport { midi, labels, csv, json };
+enum class NoteExport { midi, lmms, labels, csv, json };
 
 // Write one interchange file. The caller manages destination replacement.
 void write_note_export(const std::filesystem::path& path, NoteExport format,

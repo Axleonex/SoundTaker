@@ -32,7 +32,7 @@
 <div class="title"><h2 id="filename">Cedar melody.wav</h2><strong id="demo">Demo</strong></div>
 <small id="privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg>Audio stays on this device</small>
 <button id="install" title="Install web app" aria-label="Install web app" class=""><svg aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></button>
-<button id="downloads" title="Download Windows app and plugins" aria-label="Download Windows app and plugins" class=""><svg aria-hidden="true"><use href="#i-download"/></svg><span>Downloads</span></button>
+<button id="downloads" title="Download Windows and Linux tools and plugins" aria-label="Download Windows and Linux tools and plugins" class=""><svg aria-hidden="true"><use href="#i-download"/></svg><span>Downloads</span></button>
 <button id="help" title="Help" aria-label="Help" class=""><svg aria-hidden="true"><use href="#i-help"/></svg></button>
 </nav></header>
 <noscript>Turn on JavaScript to use this editor.</noscript>
@@ -110,6 +110,7 @@
 <dialog id="formats" aria-labelledby="formatsTitle"><form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
 <h2 id="formatsTitle">Export</h2>
 <p>Download a file to this device.</p>
+<button data-format="mmp">LMMS project <code>.mmp</code></button>
 <button data-format="mid">MIDI <code>.mid</code></button>
 <button data-format="wav">Source audio <code>.wav</code></button>
 <button data-format="labels.txt">Audacity labels <code>.labels.txt</code></button>
@@ -120,19 +121,22 @@
 <button data-format="all">All files + project <code>.zip</code></button>
 </dialog>
 <dialog id="apps" aria-labelledby="appsTitle"><form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
-<h2 id="appsTitle">Windows downloads</h2>
+<h2 id="appsTitle">Downloads</h2>
 <p>Choose one Windows x64 ZIP and extract it. For the editor, open <b>SoundTakerDesktop.exe</b>.</p>
-<a class="complete" href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Complete-Windows-x64-v0.1.0-beta.8.zip">Complete · Editor + all plugins <svg aria-hidden="true"><use href="#i-download"/></svg></a>
-<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.8.zip">Standalone · Editor only <svg aria-hidden="true"><use href="#i-download"/></svg></a>
-<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Live-Windows-x64-v0.1.0-beta.8.zip">Live · LV2, CLAP and VST3 <svg aria-hidden="true"><use href="#i-download"/></svg></a>
-<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.8.zip">Vamp · Sonic Visualiser <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a class="complete" href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Complete-Windows-x64-v0.1.0-beta.9.zip">Complete · Editor + all plugins <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.9.zip">Standalone · Editor only <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Live-Windows-x64-v0.1.0-beta.9.zip">Live · LV2, CLAP and VST3 <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.9.zip">Vamp · Sonic Visualiser <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<p>Linux and Audacity</p>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Linux-x86_64-v0.1.0-beta.9.tar.gz">Linux x86-64 · CLI and plugins <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker.ny" download>Audacity · SoundTaker.ny <svg aria-hidden="true"><use href="#i-download"/></svg></a>
 <table>
 <caption>Using SoundTaker with other apps</caption>
 <tbody>
-<tr><th scope="row">LMMS</th><td>Export MIDI, then Project → Import. Check for 120 BPM.</td></tr>
+<tr><th scope="row">LMMS</th><td>Export an LMMS project (.mmp), then choose Project → Open.</td></tr>
 <tr><th scope="row">Ardour</th><td>Import MIDI and WAV tracks.</td></tr>
 <tr><th scope="row">MuseScore Studio</th><td>Open MIDI as a score.</td></tr>
-<tr><th scope="row">Audacity</th><td>Open WAV and import labels.</td></tr>
+<tr><th scope="row">Audacity</th><td>Install SoundTaker.ny and use Analyze → SoundTaker Notes, or import labels.</td></tr>
 <tr><th scope="row">Sonic Visualiser</th><td>Install the Vamp plugin.</td></tr>
 </tbody>
 </table>

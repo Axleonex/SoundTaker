@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import wave
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from evaluate import Note, counts, evaluate, match, read_edited_midi  # noqa: E402
@@ -145,6 +146,16 @@ def check_exports(data, output, expected, offset):
     notes = data["notes"]
     assert [note["midi"] for note in notes] == [note.midi for note in expected], notes
     midi = read_midi(output / "notes.mid")
+    song = ET.parse(output / "notes.mmp")
+    assert song.find("head").get("bpm") == "120"
+    assert song.find(".//instrument").get("name") == "tripleoscillator"
+    pattern = song.findall(".//pattern/note")
+    assert len(pattern) == len(notes)
+    for event, note in zip(pattern, notes):
+        start = int(event.get("pos"))
+        assert int(event.get("key")) + 12 == note["midi"]
+        assert abs(start - note["start_sample"] * 96 / sample_rate) <= 0.5
+        assert abs(start + int(event.get("len")) - note["end_sample"] * 96 / sample_rate) <= 0.5
     labels = (output / "audacity-labels.txt").read_text().splitlines()
     assert len(midi) == len(labels) == len(notes)
     with (output / "notes.csv").open(newline="") as file:

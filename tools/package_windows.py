@@ -24,12 +24,12 @@ LIVE = (
     "licenses/vst3-LICENSE.txt",
 )
 VAMP = ("vamp/soundtaker-vamp.dll", "vamp/VAMP-SDK-LICENSE.txt")
-PACKS = {"Complete": EDITOR + LIVE + VAMP, "Standalone": EDITOR, "Live": LIVE, "Vamp": VAMP}
+PACKS = {"Complete": EDITOR + LIVE + VAMP + ("Audacity/SoundTaker.ny",), "Standalone": EDITOR, "Live": LIVE, "Vamp": VAMP}
 
 
 def names_for(version):
     if not re.fullmatch(r"v\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?", version):
-        raise ValueError("Pass the full release tag, for example v0.1.0-beta.8")
+        raise ValueError("Pass the full release tag, for example v0.1.0-beta.9")
     names = {kind: f"SoundTaker-{kind}-Windows-x64-{version}" for kind in PACKS}
     expected = {f"{RELEASE}{version}/{name}.zip" for name in names.values()}
     for doc in ("README.md", "docs/index.html"):
@@ -49,7 +49,6 @@ def package(build, output, version):
         subprocess.run([sys.executable, ROOT / "tools/render_manual.py", build], check=True)
         subprocess.run(["cmake", "--install", build, "--prefix", stage], check=True)
         paths = {path: stage / path for path in COMMON + PACKS["Complete"]}
-        paths["docs/app/NOTICE.txt"] = ROOT / "docs/app/NOTICE.txt"
         images = sorted(p.relative_to(stage).as_posix() for p in (stage/"docs/images").iterdir()
                         if p.suffix in (".png", ".jpg"))
         paths.update({name: stage / name for name in images})
@@ -67,6 +66,9 @@ def package(build, output, version):
                     if archive.read(name + "/" + file) != paths[file].read_bytes():
                         raise ValueError(f"Archive mismatch: {file}")
             sums.append(f"{sha256(target.read_bytes()).hexdigest()}  {target.name}")
+        analyzer = paths["Audacity/SoundTaker.ny"].read_bytes()
+        (output / "SoundTaker.ny").write_bytes(analyzer)
+        sums.append(f"{sha256(analyzer).hexdigest()}  SoundTaker.ny")
         for name in names.values():
             filename = name + ".zip"
             (output/filename).write_bytes((Path(temp)/filename).read_bytes())

@@ -2,7 +2,7 @@
 
 Turn a solo guitar recording into editable notes and a MIDI file. SoundTaker works best with one note at a time. Your audio stays on your device.
 
-**[Launch SoundTaker in your browser](https://axleonex.github.io/SoundTaker/)** · [Browser instructions](docs/MANUAL.md#use-the-browser-editor) · [Windows app](#windows-app) · [Music programs and plugins](#use-soundtaker-with-your-music-program)
+**[Launch SoundTaker in your browser](https://axleonex.github.io/SoundTaker/)** · [Browser instructions](docs/MANUAL.md#use-the-browser-editor) · [Windows app](#windows-app) · [Linux](#linux) · [Music programs and plugins](#use-soundtaker-with-your-music-program)
 
 [![Open SoundTaker to play the demo or drop in a recording. The piano roll shows detected pitches under the waveform.](docs/images/web-editor.png)](https://axleonex.github.io/SoundTaker/)
 
@@ -12,16 +12,16 @@ Use **Install** for offline access in supported browsers. MP3 and MP4 support de
 
 ## Windows app
 
-**[Download Complete for Windows x64](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Complete-Windows-x64-v0.1.0-beta.8.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
+**[Download Complete for Windows x64](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Complete-Windows-x64-v0.1.0-beta.9.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
 
-Choose **one** ZIP from [version 0.1.0-beta.8](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.8). **Complete** includes the editor and all four SoundTaker plugin formats. For LMMS, the browser or **Standalone** is enough.
+Choose **one** ZIP from [version 0.1.0-beta.9](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.9). **Complete** includes the editor and LV2, CLAP, VST3, Vamp and the Audacity analyzer. For LMMS, the browser or **Standalone** is enough.
 
 | Windows x64 download | What's inside |
 | --- | --- |
-| [Complete ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Complete-Windows-x64-v0.1.0-beta.8.zip) | Editor, command line, LV2, CLAP, VST3 and Vamp |
-| [Standalone ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.8.zip) | Editor and command line |
-| [Live ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Live-Windows-x64-v0.1.0-beta.8.zip) | LV2, CLAP and VST3 for real-time note detection |
-| [Vamp ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.8.zip) | Note analysis in Sonic Visualiser |
+| [Complete ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Complete-Windows-x64-v0.1.0-beta.9.zip) | Editor, command line, LV2, CLAP, VST3, Vamp and Audacity |
+| [Standalone ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.9.zip) | Editor and command line |
+| [Live ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Live-Windows-x64-v0.1.0-beta.9.zip) | LV2, CLAP and VST3 for real-time note detection |
+| [Vamp ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.9.zip) | Note analysis in Sonic Visualiser |
 
 ### Install and open SoundTaker
 
@@ -45,6 +45,10 @@ Start with a short WAV recording or choose **Try demo** to practice without a fi
 
 ![SoundTaker showing four guitar notes below the waveform. The second E3 is selected in gold.](docs/images/piano-roll.jpg)
 
+## Linux
+
+For the piano roll, [open the browser editor](https://axleonex.github.io/SoundTaker/) and choose **Install** where available. Use the [Linux x86-64 download](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker-Linux-x86_64-v0.1.0-beta.9.tar.gz) for the native command line, LV2, CLAP, VST3, Vamp and Audacity plugins. Tested on Ubuntu 24.04 under WSL. [Linux setup and first transcription](docs/MANUAL.md#use-soundtaker-on-linux).
+
 ## Open MP3 and MP4 files
 
 WAV files open directly. For MP3 or MP4, set up FFmpeg once.
@@ -60,16 +64,16 @@ WAV files open directly. For MP3 or MP4, set up FFmpeg once.
 
 | Program | How to use SoundTaker | Connection |
 | --- | --- | --- |
-| **LMMS** | [Export MIDI, then use Project → Import](docs/MANUAL.md#use-midi-in-lmms). Check the project tempo. | MIDI file |
+| **LMMS** | [Export an LMMS project](docs/MANUAL.md#open-notes-in-lmms), then choose **Project → Open**. | Editable .mmp or MIDI |
 | **Ardour** | Import the MIDI on an instrument track and the WAV on an audio track. | MIDI and WAV files |
 | **MuseScore Studio** | Open the exported MIDI to create a score. Review the rhythm and notation. | MIDI file |
-| **Audacity** | Open the WAV and [import Audacity labels](docs/MANUAL.md#choose-an-export-format) to see pitches and times. | WAV and label files |
+| **Audacity** | [Download SoundTaker.ny](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.9/SoundTaker.ny) and [install the analyzer](docs/MANUAL.md#label-notes-in-audacity). Select audio and run **Analyze → SoundTaker Notes**. | Nyquist plugin or label files |
 | **Sonic Visualiser** | [Install Vamp and run SoundTaker Notes](docs/MANUAL.md#use-vamp-in-sonic-visualiser). | Vamp plugin |
 
 The music programs are separate downloads. File exchange works with the browser or desktop editor.
 
 ### Optional plugins
 
-**Complete** contains the same plugins as the **Live** and **Vamp** ZIPs. Extracting a ZIP leaves plugin installation up to you. For real-time MIDI, your host must support note output from an effect. [Install LV2, CLAP or VST3 and route MIDI](docs/MANUAL.md#use-soundtaker-live).
+**Complete** includes the **Live** and **Vamp** plugins plus `Audacity/SoundTaker.ny`. Extracting a ZIP leaves plugin installation up to you. For real-time MIDI, your host must support note output from an effect. [Install LV2, CLAP or VST3 and route MIDI](docs/MANUAL.md#use-soundtaker-live).
 
 [Keyboard shortcuts](docs/MANUAL.md#keyboard-shortcuts) · [Developer guide](docs/DEVELOPMENT.md) · [BSD 3-Clause license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

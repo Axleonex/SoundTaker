@@ -9,7 +9,7 @@
 1. Choose **Open audio** or drop a recording on the editor. Use a short, clear melody with one note at a time. WAV is the most reliable choice. MP3, MP4 and other formats need a browser that can decode the audio track. The limits are 20 minutes and 192 MiB per input file. Large recordings need more memory.
 2. Wait for the automatic draft. **Transcribe** creates a fresh draft, and **Undo** restores the previous one. Click the waveform to seek. Use **Zoom in** to zoom around the playhead and **Fit** to see the whole recording.
 3. Select a note. Compare **Hear source** with **Audition**. An asterisk marks uncertain pitch. Drag up or down to change pitch, or use the up and down arrows. Drag the right edge to resize. For exact edits, enter **Start** and **End** in seconds and a **MIDI pitch** from 0 to 127, then choose **Apply**. Notes cannot overlap. Double-click a gap to add a note. Use **Undo** to reverse an edit.
-4. Choose **Export** for MIDI, note tables, Audacity labels, source WAV or all files together. WAV contains the recording. To hear your corrected pitches in a music program, import the MIDI into an instrument track.
+4. Choose **Export** for MIDI, an LMMS project, note tables, Audacity labels, source WAV or all files together. WAV contains the recording. To hear your corrected pitches in a music program, import the MIDI into an instrument track.
 5. Before closing the tab, choose **Save project** and keep the downloaded ZIP. Choose **Save as** to name a copy. Reopen a ZIP with **Open project**. For Windows, extract it first and keep the .stk and WAV together. To open a Windows project in the browser, select both files at once.
 
 Choose **Install** to add the web app where supported. Open it online once so the app can cache its files. Clearing site data removes the offline copy. Save your work to a file before you leave. The editor keeps unsaved changes in memory.
@@ -99,11 +99,12 @@ Use **Save as** to keep a second version. Clicking **Transcribe** again replaces
 
 | I want to… | Choose from **Export** |
 | --- | --- |
+| Open a playable project in LMMS | **LMMS project (.mmp)**. In LMMS, choose **Project → Open**. |
 | Edit notes in a sequencer or notation program | **MIDI (.mid)**. The file uses a 120 BPM timeline and the same playback strength for every note. |
 | See note names and times in Audacity | **Audacity labels (.txt)**. Open the matching WAV in Audacity, then choose **File → Import → Labels**. |
 | Check pitches and times in a spreadsheet | **Note table (.csv)**. This also includes review flags. |
 | Keep a playable recording | **Source audio (.wav)**. For video, this is the audio track you selected. |
-| Save all five note files together | **All note formats (folder)**. Enter a new folder name for MIDI, labels, CSV, JSON and a plain-text note list. Export the WAV separately. |
+| Save all six note files together | **All note formats (folder)**. Enter a new folder name for MIDI, LMMS, labels, CSV, JSON and a plain-text note list. Export the WAV separately. |
 | Use the results in a script | **Note data (.json)**. Includes sample positions, recording details and analysis settings. |
 
 **Keep MIDI and audio in sync.** In the other program, set the project tempo to 120 BPM and place both files at the same starting point. This tempo preserves the timing of the notes. It does not estimate the song’s tempo.
@@ -126,20 +127,49 @@ ffmpeg/
 
 Already have FFmpeg? You can set the Windows environment variable `SOUNDTAKER_FFMPEG_DIR` to the folder containing both programs. This setting takes priority over the folder beside the app.
 
-## Use MIDI in LMMS
+## Open notes in LMMS
 
-Use the browser editor, Standalone or Complete. LMMS imports a MIDI file directly. You do not need to install a SoundTaker plugin for this workflow.
+1. Correct your notes in SoundTaker. Choose **Export → LMMS project (.mmp)**. The Linux command line writes `notes.mmp` automatically.
+2. In LMMS, save any current song. Choose **Project → Open** and select the new `.mmp` file.
+3. Press **Play**. Double-click the SoundTaker pattern to edit it in the piano roll. Change the built-in Triple Oscillator instrument to choose a different sound.
 
-1. In SoundTaker, review the detected notes and choose **Export → MIDI**. Keep the downloaded `.mid` file.
-2. In LMMS, start a new project. Choose **Project → Import** and select the MIDI file. Open the imported pattern in the piano roll to edit its notes.
-3. Press Play. If the notes are visible but silent, assign an instrument or load a SoundFont. See the [LMMS import guide](https://docs.lmms.io/user-manual/getting-started/faq).
-4. If the timing differs from the audio, check the tempo. SoundTaker uses **120 BPM** to preserve note times in seconds. In our LMMS 1.2.2 Linux test, the project kept its original 140 BPM. Setting the test project to 120 BPM restored timing to within the LMMS grid. Use a new project to avoid changing the tempo of an existing song.
+The project plays the notes, without the original recording. It sets 120 BPM to preserve timing at 48 ticks per beat (about 10 ms per tick). This is a playback setting, not a tempo estimate. Notes outside the standard LMMS keyboard use separate octave-shifted tracks.
+
+To add notes to an existing song, export **MIDI** and choose **Project → Import** instead. Check the tempo and instrument if playback sounds wrong. LMMS 1.2.2 can keep the existing song tempo during MIDI import.
+
+## Label notes in Audacity
+
+1. Find `Audacity/SoundTaker.ny` in Complete or the Linux archive, or download `SoundTaker.ny` from [the releases page](https://github.com/Axleonex/SoundTaker/releases).
+2. In Audacity 3.x, choose **Tools → Nyquist Plugin Installer**, browse to the file and choose **Apply**. Restart Audacity. If necessary, enable **SoundTaker Notes** in the Plugin Manager. [Installer help](https://manual.audacityteam.org/man/nyquist_plug_in_installer.html)
+3. Select one track or part of it. Choose **Analyze → SoundTaker Notes**. For stereo, choose the channel with the clearest melody. Click **Apply**. The label track shows note names over the selected recording.
+
+The analyzer uses Audacity’s built-in Nyquist YIN detector for single melodies, roughly B1 to C♯6. Lower the dB threshold to catch quiet notes. Raise the minimum length to ignore brief sounds. The editor uses a different detector, so boundaries can vary. If the plugin is unavailable or you want your edited pitches, export **Audacity labels (.txt)** from SoundTaker and choose **File → Import → Labels** in Audacity.
+
+## Use SoundTaker on Linux
+
+For a visual editor, [open SoundTaker](https://axleonex.github.io/SoundTaker/) in your browser. Choose **Install** if available for offline use. The Linux x86-64 archive includes the native command line and plugins. We tested it on Ubuntu 24.04 under WSL. Older system libraries may require a source build.
+
+Extract the `.tar.gz`, open a terminal in the extracted folder and run this command with a mono or stereo 16- or 24-bit PCM WAV at 44.1 or 48 kHz. Choose a new output directory each time.
+
+```bash
+./soundtaker "melody.wav" --out melody-notes
+```
+
+Open `melody-notes/notes.mmp` in LMMS or import `melody-notes/notes.mid` into another sequencer. To install plugins, copy only the entries you need. Create missing folders and restart or rescan your host.
+
+| Plugin | Copy from the archive | Destination in your home folder |
+| --- | --- | --- |
+| LV2 | `LV2/SoundTaker.lv2`, the whole folder | `~/.lv2/` |
+| CLAP | `CLAP/SoundTaker.clap` | `~/.clap/` |
+| VST3 | `VST3/SoundTaker.vst3`, the whole folder | `~/.vst3/` |
+| Vamp | `vamp/soundtaker-vamp.so` | `~/vamp/` or a directory in `VAMP_PATH` |
+| Audacity | `Audacity/SoundTaker.ny` | Use the installer described above. |
 
 ## Use SoundTaker Live
 
-Choose the **Complete** or **Live** ZIP to send notes to another program while audio plays. Your program must support one of the formats below **and** let you record note output from an audio effect. If it can’t, [export MIDI from the desktop app](#5-save-your-work-and-export-midi).
+Choose the Linux archive or the Windows **Complete** or **Live** ZIP to send notes to another program while audio plays. Your program must support one of the formats below **and** let you record note output from an audio effect. If it can’t, [export MIDI from the desktop app](#5-save-your-work-and-export-midi).
 
-Extract the ZIP and open the folder named **LV2**, **CLAP** or **VST3**. Install **one** format in a folder your music program scans for plugins.
+Extract the archive and open the folder named **LV2**, **CLAP** or **VST3**. Install **one** format in a folder your music program scans for plugins.
 
 | Format | Copy this | Audio track |
 | --- | --- | --- |
@@ -156,7 +186,7 @@ The plugin sends notes on channel 1 at a fixed velocity. Notes may start a few t
 
 ## Use Vamp in Sonic Visualiser
 
-1. Extract the **Complete** or **Vamp** ZIP. Copy `soundtaker-vamp.dll` from the `vamp` folder into a Vamp plugin folder that Sonic Visualiser scans.
+1. On Linux, install the `.so` from the table above. On Windows, extract the **Complete** or **Vamp** ZIP. Copy `soundtaker-vamp.dll` from the `vamp` folder into a Vamp plugin folder that Sonic Visualiser scans.
 2. Restart Sonic Visualiser and open a mono WAV at 44.1 or 48 kHz, up to 30 minutes long.
 3. Choose the **SoundTaker Notes** transform. The new Notes layer shows the pitch, start and duration of each detected note.
 

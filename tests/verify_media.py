@@ -38,7 +38,7 @@ def fixtures(ffmpeg, root):
 
 
 def verify_exports(output, source, pitch, onset):
-    for name in ("notes.mid", "audacity-labels.txt", "notes.csv", "notes.json"):
+    for name in ("notes.mid", "notes.mmp", "audacity-labels.txt", "notes.csv", "notes.json"):
         assert (output / name).read_bytes() == (output / "all-notes" / name).read_bytes(), name
     data = json.loads((output / "notes.json").read_text(encoding="utf-8"))
     assert data["source"]["filename"] == source.name

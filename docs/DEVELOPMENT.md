@@ -98,10 +98,25 @@ Use a clean x64 build with the desktop, live plugins, Vamp and open Windows runt
 cmake -S . -B build-full -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON -DSOUNDTAKER_BUILD_DESKTOP=ON -DSOUNDTAKER_BUILD_LIVE=ON -DSOUNDTAKER_BUILD_VAMP=ON
 cmake --build build-full
 ctest --test-dir build-full --output-on-failure
-python tools/package_windows.py build-full v0.1.0-beta.8 build-full/packages
+python tools/package_windows.py build-full v0.1.0-beta.9 build-full/packages
 ```
 
-The packager checks the four download URLs in both locations, renders the manual, stages the build and writes **Complete**, **Standalone**, **Live** and **Vamp** ZIPs plus `SHA256SUMS.txt`. Complete contains the editor and both plugin sets. The narrower packages keep only their respective binaries, documentation and notices. Test the extracted files before publication.
+The packager checks the four download URLs in both locations, renders the manual, stages the build and writes **Complete**, **Standalone**, **Live** and **Vamp** ZIPs plus `SHA256SUMS.txt`. Complete contains the editor, both plugin sets and the Audacity analyzer. The analyzer is also copied to the output directory for separate download. The narrower packages keep only their respective binaries, documentation and notices. Test the extracted files before publication.
+
+## Package a Linux release
+
+Use a Linux x86-64 environment with CMake, Ninja, a C++20 compiler and Python 3.11 or later. The Ubuntu 24.04 build uses GCC 13 and dynamically links the system C++ runtime. It includes the CLI and native plugins. The piano roll runs in the browser.
+
+```bash
+cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_BUILD_LIVE=ON -DSOUNDTAKER_BUILD_VAMP=ON
+cmake --build build-linux
+ctest --test-dir build-linux --output-on-failure
+python3 tools/package_linux.py build-linux v0.1.0-beta.9 build-linux/packages
+```
+
+The archive includes the illustrated Markdown manual, licenses and `Audacity/SoundTaker.ny`. Compare `SHA256SUMS-linux.txt` with the Windows checksums. For a combined release include the Linux archive hash in `SHA256SUMS.txt` and list the identical analyzer only once. Use the same checkout for both builds to preserve line endings.
+
+With Nyquist 3.22 installed, run `python3 tests/verify_audacity.py` to check label pitches, repeated notes, silence, duration and stereo channel selection. To test the host, install the plugin in Audacity, select a region beginning inside the track, run **SoundTaker Notes** and compare label times to the original audio. For LMMS, open `notes.mmp` and render it with the built-in instrument. Check that an A4 region plays at 440 Hz and begins within one grid tick of the original.
 
 ## Command-line tool
 
@@ -109,6 +124,7 @@ For command-line use, choose a new output directory on each run. Input is mono o
 
 | File | Use |
 |---|---|
+| `notes.mmp` | Open an editable LMMS song at 120 BPM with a built-in instrument. |
 | `notes.mid` | Edit pitches and timing in a sequencer. Time is encoded at 120 BPM for interchange. |
 | `notes.txt` | Read note names and their start/end times in seconds. |
 | `notes.csv` | Inspect note timing, pitch and review flags in a spreadsheet. |

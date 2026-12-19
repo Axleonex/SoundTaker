@@ -111,6 +111,36 @@ export function unpack(buffer) {
   return {project,audio};
 }
 
+// Keep the LMMS grid and octave-shifted tracks identical to write_lmms.
+function lmms(notes,rate) {
+  const shift=m=>m<12?12:m>119?-12:0;
+  const tick=t=>Math.round(t*96/rate);
+  const xml=[`<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project type="song" creator="LMMS" version="1.0" creatorversion="1.2.2">
+<head masterpitch="0" mastervol="100" bpm="120" timesig_numerator="4" timesig_denominator="4"/>
+<song><trackcontainer type="song" width="800" height="350" visible="1">
+`];
+  for(const octave of [0,12,-12]) {
+    const track=notes.filter(n=>shift(n.m)===octave);
+    if(!track.length&&(notes.length||octave)) continue;
+    xml.push(`<track type="0" name="SoundTaker" muted="0"><instrumenttrack pan="0" pitch="0" basenote="`,57+octave,`" vol="100" fxch="0"><instrument name="tripleoscillator"><tripleoscillator vol0="50" vol1="0" vol2="0" coarse0="0" wavetype0="0"/></instrument></instrumenttrack>
+<pattern type="1" steps="16" name="SoundTaker" muted="0" pos="0">
+`);
+    const ends=new Array(128).fill(0);
+    for(const {m,s,e} of track) {
+      const start=Math.max(ends[m],tick(s));
+      ends[m]=Math.max(start+1,tick(e));
+      xml.push(`<note pan="0" key="${m-12+octave}" vol="100" len="${ends[m]-start}" pos="${start}"/>\n`);
+    }
+    xml.push(`</pattern></track>
+`);
+  }
+  xml.push(`</trackcontainer></song></lmms-project>
+`);
+  return xml.join('');
+}
+
 export function download(doc,format) {
   const {name,notes,fingerprint,rate,samples,channels,channel}=doc;
   let stem=Array.from(name.replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')).slice(0,55).join('').trim()||'recording';
@@ -121,6 +151,7 @@ export function download(doc,format) {
     let data;
     switch(ext) {
       case 'wav': data=wav(doc); break;
+      case 'mmp': data=lmms(notes,rate); break;
       case 'mid': data=midi(notes,rate); break;
       case 'stk': data=['SoundTakerProject 1',JSON.stringify(stem+'.wav'),
         [rate,samples.length,fingerprint].join(' '),notes.length,
@@ -139,7 +170,7 @@ export function download(doc,format) {
     return [stem+'.'+ext,typeof data==='string'?enc.encode(data):data];
   }
   const formats=['stk','wav'];
-  if(format==='all') formats.push('mid','csv','json','txt','labels.txt');
+  if(format==='all') formats.push('mid','mmp','csv','json','txt','labels.txt');
   const [filename,blob]=['all','project'].includes(format)
     ?[stem+'-'+format+'.zip',archive(formats.map(file))]:file(format);
   const link=document.createElement('a');

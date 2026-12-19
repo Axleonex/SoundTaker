@@ -11,6 +11,7 @@ import tempfile
 import threading
 import wave
 import zipfile
+import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -102,7 +103,9 @@ def verify(url, output, channel, media):
         for link, kind in zip(links.all(), ("Complete", "Standalone", "Live", "Vamp")):
             assert f"/SoundTaker-{kind}-Windows-x64-" in link.get_attribute("href")
         expect(one("#apps table")).to_contain_text("LMMS")
-        expect(one("#apps table")).to_contain_text("Project → Import")
+        expect(one("#apps table")).to_contain_text("Project → Open")
+        expect(one("#apps a[href$='.tar.gz']")).to_have_count(1)
+        expect(one("#apps a[href$='/SoundTaker.ny']")).to_have_count(1)
         for width in [320, 390, 1344]:
             page.set_viewport_size(dict(width=width, height=860))
             assert one("#apps").evaluate("el=>el.scrollWidth<=el.clientWidth")
@@ -158,10 +161,15 @@ def verify(url, output, channel, media):
             for ext in ("stk", "wav"):
                 name = "Cedar melody."+ext
                 (output / name).write_bytes(z.read(name))
-        parts = {ext: export(ext) for ext in ("mid", "csv", "txt", "labels.txt", "wav", "stk", "json")}
+        parts = {ext: export(ext) for ext in ("mid", "mmp", "csv", "txt", "labels.txt", "wav", "stk", "json")}
+        song = ET.parse(parts["mmp"])
+        assert song.find("head").get("bpm") == "120"
+        edited = song.findall(".//pattern/note")[3]
+        assert int(edited.get("key")) + 12 == 66
+        assert int(edited.get("pos")) + int(edited.get("len")) == round(1.425 * 96)
         assert parts["mid"].read_bytes().startswith(b"MThd")
         with zipfile.ZipFile(export("all")) as z:
-            assert z.testzip() is None and len(z.namelist()) == 7
+            assert z.testzip() is None and len(z.namelist()) == 8
             for path in parts.values():
                 assert path.read_bytes() == z.read(path.name)
         context.set_offline(True)
@@ -191,6 +199,10 @@ def verify(url, output, channel, media):
             data = json.loads(export("json").read_text())
             assert data["source"]["sample_rate"] == rate
             assert [n["midi"] for n in data["notes"]] == [57, 64, 69]
+            events = ET.parse(export("mmp")).findall(".//pattern/note")
+            assert [int(n.get("key")) + 12 for n in events] == [57, 64, 69]
+            for event, n in zip(events, data["notes"]):
+                assert abs(int(event.get("pos")) - n["start_sample"] * 96 / rate) <= 0.5
             one("#stop").click()
             one("#delete").click()
             one("#add").click()

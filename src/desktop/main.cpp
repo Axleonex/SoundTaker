@@ -525,7 +525,7 @@ unsigned choose_menu(HWND owner,HWND button,std::span<const std::wstring> choice
     return static_cast<unsigned>(selected);
 }
 
-enum class DesktopExport { midi, labels, csv, json, wav, all_notes };
+enum class DesktopExport { midi, labels, csv, json, wav, all_notes, lmms };
 
 struct ExportChoice {
     DesktopExport format;
@@ -540,7 +540,8 @@ constexpr std::array export_choices{
     ExportChoice{DesktopExport::csv,L"Note table (.csv)",L"Note table (*.csv)\0*.csv\0\0",L"csv"},
     ExportChoice{DesktopExport::wav,L"Source audio (.wav)",L"PCM WAV (*.wav)\0*.wav\0\0",L"wav"},
     ExportChoice{DesktopExport::all_notes,L"All note formats (folder)",L"Export folder name\0*.*\0\0",nullptr},
-    ExportChoice{DesktopExport::json,L"Note data (.json)",L"Note data (*.json)\0*.json\0\0",L"json"}
+    ExportChoice{DesktopExport::json,L"Note data (.json)",L"Note data (*.json)\0*.json\0\0",L"json"},
+    ExportChoice{DesktopExport::lmms,L"LMMS project (.mmp)",L"LMMS project (*.mmp)\0*.mmp\0\0",L"mmp"}
 };
 
 void write_desktop_export(const fs::path& out,DesktopExport format,const fs::path& source,
@@ -559,6 +560,7 @@ void write_desktop_export(const fs::path& out,DesktopExport format,const fs::pat
     } else {
         NoteExport note_format{};
         switch(format) {
+        case DesktopExport::lmms: note_format=NoteExport::lmms; break;
         case DesktopExport::midi: note_format=NoteExport::midi; break;
         case DesktopExport::labels: note_format=NoteExport::labels; break;
         case DesktopExport::csv: note_format=NoteExport::csv; break;
@@ -1787,11 +1789,11 @@ int verify_media_workflow(const fs::path& media,const fs::path& folder,unsigned 
         if(loaded.rec.fingerprint!=doc.rec.fingerprint || loaded.rec.imported_from!=media.filename() ||
            loaded.notes.size()!=doc.notes.size()) return 4;
         write_project_exports(folder/"all-notes",loaded);
-        const std::array names{"notes.mid","audacity-labels.txt","notes.csv","source.wav","notes.json"};
+        const std::array names{"notes.mid","audacity-labels.txt","notes.csv","source.wav","notes.json","notes.mmp"};
         std::size_t index=0;
         for(const auto& choice:export_choices) {
             if(choice.format==DesktopExport::all_notes) continue;
-            write_desktop_export(folder/names[index++],choice.format,loaded.rec.path,loaded.rec.stamp,
+            write_desktop_export(folder/names.at(index++),choice.format,loaded.rec.path,loaded.rec.stamp,
                                  source_name(loaded.rec),loaded.rec.info,loaded.settings,loaded.notes,false);
         }
         return 0;

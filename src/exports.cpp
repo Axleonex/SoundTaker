@@ -14,7 +14,7 @@ namespace {
 namespace fs = std::filesystem;
 
 constexpr std::array export_files{"notes.mid", "notes.txt", "notes.csv", "notes.json",
-                                  "audacity-labels.txt"};
+                                  "audacity-labels.txt", "notes.mmp"};
 constexpr std::uint64_t ticks_per_second = 1920;
 
 void json_string(std::ostream& out, std::string_view value) {
@@ -122,6 +122,43 @@ struct MidiEvent {
     bool starts;
 };
 
+// LMMS 1.2 uses 48 ticks per beat and 108 keys. Move extreme pitches
+// onto octave-shifted tracks so edited MIDI notes 0..127 survive export.
+void write_lmms(const fs::path& path, unsigned rate, std::span<const Note> notes) {
+    auto file = output_file(path);
+    file << R"xml(<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project type="song" creator="LMMS" version="1.0" creatorversion="1.2.2">
+<head masterpitch="0" mastervol="100" bpm="120" timesig_numerator="4" timesig_denominator="4"/>
+<song><trackcontainer type="song" width="800" height="350" visible="1">
+)xml";
+    const auto shift = [](int midi) { return midi < 12 ? 12 : midi > 119 ? -12 : 0; };
+    const auto tick = [rate](std::uint64_t sample) { return (sample * 96 + rate / 2) / rate; };
+    for (int octave : {0, 12, -12}) {
+        const auto belongs = [&](const Note& note) { return shift(note.midi) == octave; };
+        if (!(notes.empty() && octave == 0) && std::none_of(notes.begin(), notes.end(), belongs))
+            continue;
+        file << R"xml(<track type="0" name="SoundTaker" muted="0"><instrumenttrack pan="0" pitch="0" basenote=")xml"
+             << 57 + octave << R"xml(" vol="100" fxch="0"><instrument name="tripleoscillator"><tripleoscillator vol0="50" vol1="0" vol2="0" coarse0="0" wavetype0="0"/></instrument></instrumenttrack>
+<pattern type="1" steps="16" name="SoundTaker" muted="0" pos="0">
+)xml";
+        std::array<std::uint64_t, 128> ends{};
+        for (const auto& note : notes) {
+            if (!belongs(note)) continue;
+            auto& previous = ends[std::size_t(note.midi)];
+            const auto start = std::max(previous, tick(note.start_sample));
+            previous = std::max(start + 1, tick(note.end_sample));
+            file << "<note pan=\"0\" key=\"" << note.midi - 12 + octave
+                 << "\" vol=\"100\" len=\"" << previous - start << "\" pos=\"" << start << "\"/>\n";
+        }
+        file << R"xml(</pattern></track>
+)xml";
+    }
+    file << R"xml(</trackcontainer></song></lmms-project>
+)xml";
+    file.close();
+}
+
 void write_midi(const fs::path& path, unsigned rate, std::span<const Note> notes) {
     // SMF format 0, 960 ticks per beat, 500,000 microseconds per beat (120 BPM).
     constexpr unsigned char header[]{'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 3, 192,
@@ -226,6 +263,10 @@ void write_note_export(const fs::path& path, NoteExport format, const fs::path& 
                        std::span<const Note> notes) {
     std::vector<Note> sorted;
     notes = prepare_export(info, settings, notes, 0, sorted);
+    if (format == NoteExport::lmms) {
+        write_lmms(path, info.sample_rate, notes);
+        return;
+    }
     if (format == NoteExport::midi) {
         write_midi(path, info.sample_rate, notes);
         return;
@@ -251,6 +292,7 @@ void write_exports(const std::filesystem::path& new_directory,
     }
     try {
         write_midi(new_directory / export_files[0], info.sample_rate, notes);
+        write_lmms(new_directory / export_files[5], info.sample_rate, notes);
         std::array<fs::path, 5> paths;
         for (std::size_t i = 1; i < paths.size(); ++i) paths[i] = new_directory / export_files[i];
         write_notes(paths, input_path, info, settings, notes, label_offset);

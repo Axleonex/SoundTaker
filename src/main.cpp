@@ -21,7 +21,7 @@ void help() {
         "  --min-note-ms MS              20-1000 (default 60)\n"
         "  --sensitivity VALUE           0-1 (default 0.5)\n"
         "  --label-offset SECONDS        Original Audacity selection start (default 0)\n"
-        "Creates MIDI, timestamped TXT/CSV, versioned JSON, and Audacity labels.\n";
+        "Creates MIDI, an LMMS project, timestamped TXT/CSV, versioned JSON, and Audacity labels.\n";
 }
 
 struct Command {
