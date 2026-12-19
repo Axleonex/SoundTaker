@@ -28,6 +28,8 @@ ctest --test-dir build-llvm --output-on-failure
 cmake --install build-llvm --prefix .\build-llvm\package
 ```
 
+To check the first run and toolbar layout on Windows, install the test dependencies with `python -m pip install pywin32 Pillow`. Run `python tests/verify_editor.py build-llvm/SoundTakerDesktop.exe --output build-llvm/editor-check`. This opens a separate offscreen window, checks control positions at minimum and default sizes and exercises the demo, transcription, pitch edits and undo. Add `--wav path/to/solo.wav` to capture a second workflow with a short recording containing at least two notes.
+
 For a CLI-only build, configure with `-DSOUNDTAKER_BUILD_DESKTOP=OFF -DBUILD_TESTING=OFF`. The following commands run the desktop and command-line tools from the LLVM-MinGW build.
 
 ```powershell

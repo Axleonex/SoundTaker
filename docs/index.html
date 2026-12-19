@@ -18,32 +18,18 @@
 <symbol id="i-install" viewBox="0 0 24 24"><path d="M13 4H3v14h18v-6 M12 18v3m-4 0h8 M18 2v9l-3-3m3 3 3-3"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l5-5m-5 5-5-5M4 16v4h16v-4"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.3"/></symbol>
-<symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
-<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 20V4h12l4 4v12zM8 4v6h7V4M8 20v-6h8v6"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V3l-5 5m5-5 5 5M4 14v6h16v-6"/></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM15 5h3v14h-3z"/></symbol>
-<symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol>
-<symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m4 10-4-4 4-4m-4 4h14a4 4 0 0 0 4-4v-2"/></symbol>
 <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-15v18m5-14v10m5-7v4"/></symbol>
-<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-<symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></symbol>
-<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h11q7 0 7 8"/></symbol>
-<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l6 6-6 6m6-6H10q-7 0-7 8"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
-<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
-<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-higher" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
 </svg>
 <header><nav aria-label="Application">
 <h1><img src="app/icon.svg" alt="">SoundTaker</h1>
+<div class="title"><h2 id="filename">Cedar melody.wav</h2><strong id="demo">Demo</strong></div>
 <small id="privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg>Audio stays on this device</small>
 <button id="install" title="Install web app" aria-label="Install web app" class=""><svg aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></button>
 <button id="downloads" title="Download Windows app and plugins" aria-label="Download Windows app and plugins" class=""><svg aria-hidden="true"><use href="#i-download"/></svg><span>Downloads</span></button>
@@ -51,25 +37,57 @@
 </nav></header>
 <noscript>Turn on JavaScript to use this editor.</noscript>
 <main>
-<section class="project" aria-label="Project">
-<div class="title"><div><h2 id="filename">Cedar melody.wav</h2><strong id="demo">Demo</strong></div>
-<small id="meta">Preparing example…</small></div>
-<div class="actions">
-<input type="file" hidden id="picker" multiple accept="audio/*,video/mp4,.mp4,.mp3,.wav,.stk,.zip,.m4a,.ogg,.flac">
-<button id="open" title="Open audio or project" aria-label="Open audio or project" class="border"><svg aria-hidden="true"><use href="#i-open"/></svg><span>Open audio</span></button>
-<button id="save" title="Save project ZIP" aria-label="Save project ZIP" class="border needs"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Save project</span></button>
-<button id="export" title="Export" aria-label="Export" class="mint needs"><svg aria-hidden="true"><use href="#i-up"/></svg><span>Export</span></button>
-</div></section>
 <section class="studio" aria-label="Transcription editor">
-<div class="transport">
-<div class="controls">
-<button id="back" title="Return to start" aria-label="Return to start" class=""><svg aria-hidden="true"><use href="#i-back"/></svg></button><button id="play" title="Play" aria-label="Play" class="mint"><svg aria-hidden="true"><use href="#i-play"/></svg></button><button id="stop" title="Stop" aria-label="Stop" class=""><svg aria-hidden="true"><use href="#i-stop"/></svg></button><button id="loop" title="Loop recording" aria-label="Loop recording" class=""><svg aria-hidden="true"><use href="#i-loop"/></svg></button>
-<time id="timer">0:00.00</time><small id="duration"></small>
+<div class="guide-line"><small id="meta">Preparing demo…</small><b id="step" role="status">Open audio or try the demo</b></div>
+<div class="row actions" role="group" aria-label="File">
+<b>File</b>
+<input type="file" hidden id="picker" multiple accept="audio/*,video/mp4,.mp4,.mp3,.wav,.stk,.zip,.m4a,.ogg,.flac">
+<input type="file" hidden id="projects" multiple accept=".stk,.zip,.wav">
+<div class="group">
+<button id="open">Open audio</button>
+<button id="openProject" title="Open a project ZIP or a .stk and WAV pair">Open project</button>
+<button id="example">Try demo</button>
 </div>
-<div class="toggle"><button id="source" title="Play source audio" aria-label="Play source audio" class=""><svg aria-hidden="true"><use href="#i-wave"/></svg><span>Source</span></button><button id="notes" title="Play detected notes" aria-label="Play detected notes" class=""><svg aria-hidden="true"><use href="#i-file"/></svg><span>Notes</span></button></div>
-<div class="zoom">
-<button id="out" title="Zoom out" aria-label="Zoom out" class=""><svg aria-hidden="true"><use href="#i-minus"/></svg></button><output id="scale">1×</output><button id="in" title="Zoom in" aria-label="Zoom in" class=""><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button id="fit" title="Fit recording" aria-label="Fit recording" class=""><svg aria-hidden="true"><use href="#i-fit"/></svg><span>Fit</span></button>
+<button id="transcribe" class="needs" title="Create a fresh draft from the recording">Transcribe</button>
+<div class="group">
+<button id="save" class="needs" title="Download a project ZIP with audio and edits">Save project</button>
+<button id="saveAs" class="needs">Save as</button>
 </div>
+<button id="export" class="needs">Export</button>
+</div>
+<div class="row transport" role="group" aria-label="Listen">
+<b>Listen</b>
+<div class="group">
+<button id="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+<button id="stop">Stop</button>
+<button id="loop">Loop off</button>
+</div>
+<div class="group">
+<button id="prev">Previous note</button><button id="next">Next note</button>
+<button id="hear">Hear source</button><button id="listen">Audition</button>
+</div>
+<div class="group zoom">
+<button id="out">Zoom out</button><button id="in">Zoom in</button>
+<output id="scale">1×</output><button id="fit" title="Fit the recording">Fit</button>
+</div>
+</div>
+<div class="row tools" role="group" aria-label="Edit">
+<b>Edit</b>
+<div class="group"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+<div class="group"><button id="add">Add</button><button id="delete">Delete</button></div>
+<form id="fields">
+<label>Start (seconds)<input type="number" id="start" step="0.000001" min="0" required></label>
+<label>End (seconds)<input type="number" id="end" step="0.000001" min="0" required></label>
+<label>MIDI pitch<input type="number" id="midi" min="0" max="127" step="1" required></label>
+<button id="apply">Apply</button>
+</form>
+<div class="selection" role="status"><span id="position"></span><output id="pitch">—</output></div>
+</div>
+<div class="monitor">
+<div class="group"><button id="back" title="Return to start" aria-label="Return to start"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+<time id="timer">0:00.00</time><small id="duration"></small></div>
+<small id="hint">Drag a note to edit · Double-click a gap to add</small>
+<div class="toggle"><button id="source" aria-pressed="true">Source</button><button id="notes" aria-pressed="false">Notes</button></div>
 </div>
 <div class="timeline">
 <div id="corner"><svg aria-hidden="true"><use href="#i-wave"/></svg></div><canvas id="wave" aria-label="Recording overview. Click or drag to seek."></canvas>
@@ -79,19 +97,15 @@
 <div id="track"><div id="head"></div></div>
 </div>
 <input type="range" id="seek" value="0" min="0" max="100" aria-label="Playback position">
-<div class="tools">
-<div class="group"><button id="undo" title="Undo" aria-label="Undo" class=""><svg aria-hidden="true"><use href="#i-undo"/></svg></button><button id="redo" title="Redo" aria-label="Redo" class=""><svg aria-hidden="true"><use href="#i-redo"/></svg></button></div>
-<div class="group"><button id="add" title="Add note at playhead" aria-label="Add note at playhead" class=""><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Add note</span></button><button id="delete" title="Delete selected note" aria-label="Delete selected note" class=""><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></button></div>
-<div class="selection">
-<button id="prev" title="Previous note" aria-label="Previous note" class=""><svg aria-hidden="true"><use href="#i-prev"/></svg></button><output id="pitch">—</output><button id="next" title="Next note" aria-label="Next note" class=""><svg aria-hidden="true"><use href="#i-next"/></svg></button>
-<label>Start <input type="number" id="start" step="0.001" min="0" aria-label="Note start in seconds"></label>
-<label>End <input type="number" id="end" step="0.001" min="0" aria-label="Note end in seconds"></label>
-<button id="listen" title="Audition selected note" aria-label="Audition selected note" class="border"><svg aria-hidden="true"><use href="#i-speaker"/></svg><span>Audition</span></button>
-</div>
-</div>
 </section>
-<footer><small id="status" role="status"></small><small id="hint">Drag notes to edit · Double-click a gap to add · Space to play</small></footer>
+<footer><small id="status" role="status"></small><small>Space to play · Ctrl/⌘ Z to undo</small></footer>
 </main>
+<dialog id="rename" aria-labelledby="renameTitle">
+<form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
+<h2 id="renameTitle">Save project as</h2>
+<form id="nameForm"><label>Project name<input type="text" id="projectName" maxlength="55" required></label>
+<button class="mint">Download ZIP</button></form>
+</dialog>
 <div id="drop" hidden>Drop your audio or project here</div>
 <dialog id="formats" aria-labelledby="formatsTitle"><form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
 <h2 id="formatsTitle">Export</h2>
@@ -108,7 +122,7 @@
 <dialog id="apps" aria-labelledby="appsTitle"><form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
 <h2 id="appsTitle">Windows downloads</h2>
 <p>Download a 64-bit ZIP and extract it. For the editor, open SoundTakerDesktop.exe.</p>
-<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.6.zip">Standalone editor <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+<a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.7/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.7.zip">Standalone editor <svg aria-hidden="true"><use href="#i-download"/></svg></a>
 <a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Live-Windows-x64-v0.1.0-beta.6.zip">Live plugins · LV2, CLAP, VST3 <svg aria-hidden="true"><use href="#i-download"/></svg></a>
 <a href="https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.6.zip">Vamp for Sonic Visualiser <svg aria-hidden="true"><use href="#i-download"/></svg></a>
 <a href="https://github.com/Axleonex/SoundTaker/blob/main/docs/MANUAL.md" target="_blank" rel="noopener">Illustrated setup guide <svg aria-hidden="true"><use href="#i-next"/></svg></a>
@@ -119,11 +133,11 @@
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
 <h2 id="guideTitle">Using SoundTaker</h2>
-<p><b>Open audio</b> or drop a solo recording here. Use WAV or a browser-supported format such as MP3 or MP4. Keep clips under 20 minutes and 192 MiB. Transcription starts automatically.</p>
-<p><b>Play</b> with Space. Switch between Source and Notes. Click the waveform to seek. Click a piano key to hear a pitch.</p>
-<p><b>Edit</b> by dragging a note or its right edge. Double-click a gap to add a note. Use ← → to select, ↑ ↓ to transpose, Delete to remove and Ctrl/⌘ Z to undo. Notes cannot overlap. An asterisk marks uncertain pitch.</p>
-<p><b>Save project</b> downloads a ZIP with the WAV and edits. Reopen it with Open audio, or select a .stk and its matching WAV together. Work is held in memory until you download it.</p>
-<button id="example">Reload demo</button>
+<p><b>Open audio</b> or drop a solo recording here. Use WAV or a browser-supported format such as MP3 or MP4. Keep clips under 20 minutes and 192 MiB. The first draft starts automatically. Choose <b>Transcribe</b> to create a new draft. Undo restores the old one.</p>
+<p><b>Play</b> with Space. Switch between Source and Notes. Click the waveform to seek. Click a piano key to hear a pitch. Select a note and compare <b>Hear source</b> with <b>Audition</b>.</p>
+<p><b>Edit</b> by dragging a note or its right edge. Double-click a gap to add a note. Use ← → to select, ↑ ↓ to transpose, Delete to remove and Ctrl/⌘ Z to undo. For exact changes enter the start, end and MIDI pitch, then choose <b>Apply</b>. Middle C is 60. Notes cannot overlap. An asterisk marks uncertain pitch.</p>
+<p><b>Save project</b> downloads a ZIP with the WAV and edits. Reopen it with Open project, or select a .stk and its matching WAV together. Work is held in memory until you download it.</p>
+
 <a href="app/NOTICE.txt" target="_blank" rel="noopener">Open-source notices <svg aria-hidden="true"><use href="#i-next"/></svg></a>
 </dialog>
 <dialog id="busy" aria-labelledby="progress"><h2 id="progress">Transcribing…</h2><progress></progress><button id="cancel" class="border">Cancel</button></dialog>

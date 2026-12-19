@@ -16,12 +16,20 @@ const notes=()=>doc.notes;
 const current=()=>notes()[index];
 let doc,index=-1,history=[],future=[],saved,job,waiting,drag;
 let pos=0,zoom=1,offset=0,top=71,rows=20,step=0,peaks;
-let context,player,started,animation,loop=false,synth=false,sourceBuffer;
+let context,player,started,animation,loop=false,synth=false,sourceBuffer,heard,editing;
 const dirty=()=>doc&&saved!==notes();
 const span=()=>size()/zoom;
 const x=s=>100*(s-offset)/span();
 const black=m=>[1,3,6,8,10].includes(m%12);
+function guide() {
+  const demo=!$('demo').hidden&&!dirty();
+  const action=demo?'open':notes().length?'export':'transcribe';
+  for(const id of ['open','transcribe','export']) $(id).classList.toggle('primary',id===action);
+  $('step').textContent=demo?'Play the demo or open your own recording':
+    action==='export'?'3 / 3    Review the notes, then export MIDI':'2 / 3    Try Transcribe or add notes manually';
+}
 function report() {
+  guide();
   status(notes().length?notes().length+' notes · '+(dirty()?'Unsaved changes':'Ready'):'No notes. Try a clear solo melody or add notes manually.');
 }
 function error(message,title='Couldn’t open file') {
@@ -32,8 +40,9 @@ function error(message,title='Couldn’t open file') {
 }
 function exportFile(format) {
   try {
-    const file=download(doc,format);
+    const file=download({...doc,name:doc.saveName||doc.name},format);
     if(['project','all'].includes(format)) saved=notes();
+    guide();
     status('Download requested · '+file);
   } catch {error('Try a smaller file or export the individual tracks.','Export failed');}
 }
@@ -43,11 +52,16 @@ function refreshTools() {
   $('redo').disabled=!future.length;
   $('prev').disabled=index<=0;
   $('next').disabled=index>=notes().length-1;
-  for(const k of ['start','end','delete','listen']) $(k).disabled=!n;
+  for(const k of ['start','end','midi','apply','delete','listen','hear']) $(k).disabled=!n;
   $('pitch').textContent=n?pitch(n.m):'—';
   $('pitch').setAttribute('aria-label',n?'Note '+(index+1)+' of '+notes().length+', '+pitch(n.m):'No selection');
-  $('start').value=n?seconds(n.s).toFixed(3):'';
-  $('end').value=n?seconds(n.e).toFixed(3):'';
+  $('position').textContent=n?'Note '+(index+1)+' of '+notes().length+' · ':'No note selected';
+  if(n!==editing) {
+    $('start').value=n?seconds(n.s).toFixed(6):'';
+    $('end').value=n?seconds(n.e).toFixed(6):'';
+    $('midi').value=n?n.m:'';
+    editing=n;
+  }
   $('out').disabled=zoom===1;
   $('in').disabled=zoom>=maxZoom();
   $('scale').textContent=zoom+'×';
@@ -180,10 +194,10 @@ function tone(m) {
   osc.connect(gain).connect(ctx.destination);
   osc.start(); osc.stop(t+.56);
 }
-function playback(ctx) {
-  if(!synth&&sourceBuffer) return sourceBuffer;
+function playback(ctx,notesMode=synth) {
+  if(!notesMode&&sourceBuffer) return sourceBuffer;
   const buffer=ctx.createBuffer(1,size(),doc.rate);
-  if(!synth) {
+  if(!notesMode) {
     buffer.copyToChannel(doc.samples,0);
     sourceBuffer=buffer;
   } else {
@@ -197,8 +211,10 @@ function playback(ctx) {
 }
 function pause() {
   cancelAnimationFrame(animation);
+  if(heard) {heard.stop();heard.disconnect();heard=null;}
   if(player) { player.stop(); player.disconnect(); player=null; }
   $('play').querySelector('use').setAttribute('href','#i-play');
+  $('play').querySelector('span').textContent='Play';
   $('play').title='Play';
   $('play').setAttribute('aria-label','Play');
 }
@@ -213,6 +229,7 @@ function play() {
   started=ctx.currentTime-seconds(pos);
   player.start(0,seconds(pos));
   $('play').querySelector('use').setAttribute('href','#i-pause');
+  $('play').querySelector('span').textContent='Pause';
   $('play').title='Pause';
   $('play').setAttribute('aria-label','Pause');
   function tick() {
@@ -288,11 +305,47 @@ function remove() {
   apply(a,Math.min(index,a.length-1));
   seek(start);
 }
-function timing(id) {
-  const s=id==='start'?Math.round($('start').valueAsNumber*doc.rate):current().s;
-  const e=id==='end'?Math.round($('end').valueAsNumber*doc.rate):current().e;
-  if(s>=(notes()[index-1]?.e??0)&&e<=(notes()[index+1]?.s??size())&&s<e) change({s,e});
-  else {refreshTools(); status('Keep start before end, inside the recording and clear of adjacent notes.');}
+function applyFields(event) {
+  event.preventDefault();
+  const n=current();
+  if(!n) return;
+  const s=Math.round($('start').valueAsNumber*doc.rate);
+  const e=Math.round($('end').valueAsNumber*doc.rate);
+  const m=$('midi').valueAsNumber;
+  if(s<(notes()[index-1]?.e??0)||e>(notes()[index+1]?.s??size())||s>=e) {
+    status('Keep start before end, inside the recording and clear of adjacent notes.');
+    $('start').focus();
+    return;
+  }
+  if(s!==n.s||e!==n.e||m!==n.m) change({s,e,m});
+  $('grid').focus({preventScroll:true});
+}
+function hearSource() {
+  pause();
+  const ctx=audioContext(), n=current();
+  heard=ctx.createBufferSource();
+  heard.buffer=playback(ctx,false);
+  heard.connect(ctx.destination);
+  heard.start(0,seconds(n.s),seconds(n.e-n.s));
+}
+async function transcribe() {
+  if(job||!doc) return;
+  if(notes().length&&!confirm('Create a new draft over the current notes? Undo restores them.')) return;
+  pause();
+  const controller=new AbortController();
+  job=controller;
+  $('progress').textContent='Transcribing locally…';
+  $('busy').showModal();
+  try {
+    const result=await analyze(doc,null,controller.signal);
+    controller.signal.throwIfAborted();
+    apply(result.notes,result.notes.length?0:-1);
+    fit();
+  } catch(e) {
+    if(!controller.signal.aborted) error(e.message,'Transcription failed');
+  } finally {
+    if(job===controller) { job=null; $('busy').close(); }
+  }
 }
 function at(event) {
   const rect=$('grid').getBoundingClientRect();
@@ -345,7 +398,7 @@ async function load(files=[]) {
   job=controller;
   const demo=!files.length;
   const show=text=>{ $('progress').textContent=text; $('busy').showModal(); };
-  if(!demo) show('Opening recording…');
+  if(!demo||doc) show(demo?'Preparing demo…':'Opening recording…');
   try {
     const list=[...files];
     if(list.length>2||list.some(f=>f.size>192*1024**2)) throw Error('Choose one recording or a project with its WAV, up to 192 MiB per file.');
@@ -402,9 +455,17 @@ function replace(files) {
   if(!dirty()||confirm('Discard unsaved edits and open another recording?')) load(files);
 }
 on('open',()=>{waiting=null;$('picker').click();});
+on('openProject',()=>{waiting=null;$('projects').click();});
+$('projects').onchange=e=>{
+  if([...e.target.files].some(file=>/\.(zip|stk)$/i.test(file.name))) replace(e.target.files);
+  else if(e.target.files.length) error('Select a SoundTaker ZIP, or a .stk file with its matching WAV.');
+  e.target.value='';
+};
+on('transcribe',transcribe);
+on('hear',hearSource);
 $('picker').onchange=e=>{if(e.target.files.length) replace(e.target.files);e.target.value='';};
 on('retry',()=>{$('problem').close();$('picker').click();});
-on('example',()=>{$('guide').close();waiting=null;replace([]);});
+on('example',()=>{waiting=null;replace([]);});
 on('cancel',()=>{job?.abort();$('busy').close();});
 $('busy').oncancel=()=>job?.abort();
 window.ondragover=e=>{e.preventDefault(); if(!document.querySelector('dialog[open]')) $('drop').hidden=false;};
@@ -416,6 +477,19 @@ window.ondrop=e=>{
 window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=true;}};
 on('export',()=>$('formats').showModal());
 on('save',()=>exportFile('project'));
+on('saveAs',()=>{
+  $('projectName').value=(doc.saveName||doc.name).replace(/\.[^.]+$/,'');
+  $('rename').showModal();
+  $('projectName').select();
+});
+$('nameForm').onsubmit=e=>{
+  e.preventDefault();
+  const value=$('projectName').value.trim();
+  if(!value) { $('projectName').focus(); return; }
+  doc.saveName=value+'.wav';
+  $('rename').close();
+  exportFile('project');
+};
 document.querySelectorAll('[data-format]').forEach(el=>el.onclick=()=>{
   $('formats').close(); exportFile(el.dataset.format);
 });
@@ -424,7 +498,7 @@ on('downloads',()=>$('apps').showModal());
 on('play',()=>player?pause():play());
 on('back',()=>seek(0));
 on('stop',()=>{pause();seek(0);});
-on('loop',()=>{loop=!loop;pressed('loop',loop);if(player) seek(pos);});
+on('loop',()=>{loop=!loop;pressed('loop',loop);$('loop').textContent=loop?'Loop on':'Loop off';if(player) seek(pos);});
 on('notes',()=>mode(true));
 on('source',()=>mode(false));
 on('in',()=>magnify(2));
@@ -439,14 +513,22 @@ on('next',()=>select(index+1,true));
 on('listen',()=>tone(current().m));
 on('add',()=>add(pos,current()?.m??top-Math.floor(rows/2)));
 on('delete',remove);
-$('start').onchange=()=>timing('start');
-$('end').onchange=()=>timing('end');
+$('fields').onsubmit=applyFields;
 $('seek').oninput=e=>seek(Number(e.target.value));
 window.onkeydown=e=>{
   if(!doc||e.target.tagName==='INPUT'||document.querySelector('dialog[open]')||drag) return;
   if(e.ctrlKey||e.metaKey) {
     if(e.key.toLowerCase()==='z') $(e.shiftKey?'redo':'undo').click();
-    else if(e.key.toLowerCase()==='s') $('save').click();
+    else if(e.key.toLowerCase()==='s') $(e.shiftKey?'saveAs':'save').click();
+    else if(e.key.toLowerCase()==='o') $(e.shiftKey?'openProject':'open').click();
+    else if(e.key.toLowerCase()==='e') $('export').click();
+    else if(e.key.toLowerCase()==='y') $('redo').click();
+    else if(e.key==='ArrowLeft') $('prev').click();
+    else if(e.key==='ArrowRight') $('next').click();
+    else if(current()&&['ArrowUp','ArrowDown'].includes(e.key)) {
+      change({m:clamp(current().m+(e.key==='ArrowUp'?1:-1),0,127)});
+      tone(current().m);
+    }
     else return;
   } else if(e.code==='Space'&&(!e.target.matches('button:focus-visible')||e.target.id==='play')) $('play').click();
   else if(e.key==='ArrowRight') $('next').click();
@@ -474,6 +556,6 @@ if('serviceWorker' in navigator) {
     $('offline').textContent='Ready offline. This device has saved the editor and pitch engine.';
   }).catch(()=>{$('offline').textContent='Offline storage unavailable. Keep this tab open while working.';});
 } else $('offline').textContent='Offline storage unavailable in this browser.';
-document.querySelectorAll('.needs,.studio button,#seek').forEach(el=>el.disabled=true);
+document.querySelectorAll('.needs,.transport button,.tools button,.monitor button,#vert button,#fields input,#seek').forEach(el=>el.disabled=true);
 pressed('loop',false);
 load();

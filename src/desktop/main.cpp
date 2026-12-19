@@ -50,28 +50,29 @@ using Sample = std::uint64_t;
 using Notes = std::vector<Note>;
 constexpr std::size_t max_project_notes = 100000;
 constexpr wchar_t klass[] = L"SoundTakerBeta";
-constexpr int gutter = 78, wave_top = 130, roll_top = 238, row = 18;
-constexpr COLORREF base = RGB(17, 23, 32), tile = RGB(27, 36, 50),
-                   grid = RGB(46, 61, 78), ink = RGB(236, 242, 249),
-                   sub = RGB(171, 186, 202), accent = RGB(107, 214, 190),
-                   hot = RGB(252, 205, 119);
+constexpr int gutter = 78, wave_top = 192, roll_top = 300, row = 18;
+constexpr COLORREF base = RGB(16,23,32), tile = RGB(27,40,56),
+                   grid = RGB(48,65,83), ink = RGB(238,245,251),
+                   sub = RGB(178,197,214), accent = RGB(107,224,195),
+                   hot = RGB(255,191,120);
 enum Control { open_wav=100, open_project, transcribe_wav, save_project, export_notes,
     play_wav, stop_wav, toggle_loop, audition_note, zoom_out, zoom_in, undo_edit,
     redo_edit, add_note, delete_note, apply_note, start_label, end_label, pitch_label,
     start_edit, end_edit, pitch_edit, time_scroll, status_text, previous_note, next_note,
-    hear_source, show_exports, save_as, selection_text };
+    hear_source, show_exports, save_as, selection_text, try_demo, guide_text };
+// Keep keyboard traversal in visual reading order. Numeric IDs stay stable.
 const std::array buttons{
     std::pair{open_wav,L"Open audio"}, std::pair{open_project,L"Open project"},
-    std::pair{transcribe_wav,L"Transcribe"}, std::pair{save_project,L"Save project"},
-    std::pair{export_notes,L"Export"}, std::pair{play_wav,L"Play"},
-    std::pair{stop_wav,L"Stop"}, std::pair{toggle_loop,L"Loop"},
+    std::pair{try_demo,L"Try demo"}, std::pair{transcribe_wav,L"Transcribe"},
+    std::pair{save_project,L"Save project"}, std::pair{save_as,L"Save as"},
+    std::pair{export_notes,L"Export"}, std::pair{show_exports,L"Open export folder"},
+    std::pair{play_wav,L"Play"}, std::pair{stop_wav,L"Stop"},
+    std::pair{toggle_loop,L"Loop off"}, std::pair{previous_note,L"Previous note"},
+    std::pair{next_note,L"Next note"}, std::pair{hear_source,L"Hear source"},
     std::pair{audition_note,L"Audition"}, std::pair{zoom_out,L"Zoom out"},
     std::pair{zoom_in,L"Zoom in"}, std::pair{undo_edit,L"Undo"},
     std::pair{redo_edit,L"Redo"}, std::pair{add_note,L"Add"},
-    std::pair{delete_note,L"Delete"}, std::pair{apply_note,L"Apply"},
-    std::pair{previous_note,L"Previous note"}, std::pair{next_note,L"Next note"},
-    std::pair{hear_source,L"Hear source"}, std::pair{show_exports,L"Open export folder"},
-    std::pair{save_as,L"Save as"}};
+    std::pair{delete_note,L"Delete"}, std::pair{apply_note,L"Apply"}};
 enum class Drag { none, seek, loop, move, resize };
 enum class Operation { none, inspect_media, open, transcribe, export_notes };
 
@@ -247,6 +248,43 @@ Recording import_recording(const InspectedMedia& media,const AudioTrack& track) 
     recording.imported_from=media.path.filename();
     recording.temporary=std::move(temporary);
     return recording;
+}
+
+// Synthesized locally. Use the regular linked-WAV path for editing, saving
+// and export so the example exercises the same workflow as an imported file.
+Project example_project() {
+    auto scratch=std::make_shared<ScratchDirectory>();
+    const auto path=scratch->path()/"Cedar melody.wav";
+    constexpr int rate=48000;
+    constexpr std::array pitches{52,55,59,64,62,59,57,55,52,55,59,62,64,67,64,59,57,55,52};
+    constexpr std::array lengths{4,2,2,4,2,2,4,4,4,2,2,4,2,2,4,4,4,4,8};
+    std::vector<short> samples;
+    samples.reserve(8*rate);
+    for(std::size_t n=0;n<pitches.size();++n) {
+        const double freq=440*std::pow(2.0,(pitches[n]-69)/12.0);
+        const int count=lengths[n]*rate/8;
+        const double gain=.55+.12*std::cos(2.0*n);
+        for(int i=0;i<count;++i) {
+            const double t=double(i)/rate, a=6.283185307179586*freq*t;
+            const double envelope=std::min({1.0,t*250,(count-i)/900.0})*std::exp(-4*t);
+            const double pluck=std::sin(a)+.44*std::sin(2*a)*std::exp(-4*t)+.23*std::sin(3*a)*std::exp(-8*t);
+            samples.push_back(static_cast<short>(std::clamp(std::floor(32768*gain*envelope*pluck+.5),-32768.,32767.)));
+        }
+    }
+    std::ofstream out(path,std::ios::binary);
+    out.exceptions(std::ios::badbit|std::ios::failbit);
+    const auto bytes=static_cast<std::uint32_t>(samples.size()*sizeof(short));
+    const auto word=[&](std::uint32_t value){out.write(reinterpret_cast<const char*>(&value),4);};
+    out.write("RIFF",4);word(36+bytes);out.write("WAVEfmt ",8);
+    word(16);word(0x00010001);word(rate);word(rate*2);word(0x00100002);
+    out.write("data",4);word(bytes);
+    out.write(reinterpret_cast<const char*>(samples.data()),bytes);
+    out.close();
+    Project doc;
+    doc.rec=read_wav(path);
+    doc.rec.imported_from=path.filename();
+    doc.rec.temporary=std::move(scratch);
+    return doc;
 }
 
 const fs::path& source_name(const Recording& rec) {
@@ -562,15 +600,16 @@ class Editor {
     HWND window_{};
     mutable DesktopTrace trace_;
     LiveLabels live_;
-    std::wstring status_label_=L"Open audio (Ctrl+O) or a saved project (Ctrl+Shift+O).";
+    std::wstring status_label_=L"Open audio (Ctrl+O), open a project (Ctrl+Shift+O) or choose Try demo.";
     std::wstring selection_label_=L"No note selected";
-    HFONT font_{};
+    std::array<RECT,3> field_boxes_{};
+    HFONT font_{}, heading_{}, display_{}, strong_{};
     mutable HDC background_{};
     mutable HBITMAP background_bitmap_{};
     mutable HGDIOBJ original_bitmap_{};
     mutable SIZE background_size_{};
     mutable bool background_dirty_=true;
-    std::array<HWND,selection_text-open_wav+1> ui_{};
+    std::array<HWND,guide_text-open_wav+1> ui_{};
     std::optional<Project> doc_;
     std::future<Project> job_;
     std::future<InspectedMedia> probe_job_;
@@ -668,9 +707,9 @@ class Editor {
         if(audio_.active() && !audition_) stop();
         else start_playback();
     }
-    void audition() {
+    void audition(int key=-1) {
         stop();
-        const int midi=selected_?doc_->notes[*selected_].midi:active_pitch_;
+        const int midi=key>=0?key:(selected_?doc_->notes[*selected_].midi:active_pitch_);
         const double hz=440*std::pow(2.0,(midi-69)/12.0);
         tone_.resize(11025);
         for(std::size_t i=0;i<tone_.size();++i) {
@@ -851,6 +890,12 @@ class Editor {
         n.start_sample=Sample(std::llround(start*rate));n.end_sample=Sample(std::llround(end*rate));
         n.midi=field<int>(pitch_edit);
         replace(*selected_,n);
+        if(selected_) {
+            const auto& updated=doc_->notes[*selected_];
+            active_pitch_=updated.midi;
+            bottom_pitch_=std::clamp(std::clamp(bottom_pitch_,updated.midi-rows()+1,updated.midi),
+                                     0,std::max(0,128-rows()));
+        }
     }
     bool save_current(bool choose_path) {
         auto file=opened_path_;
@@ -953,19 +998,24 @@ class Editor {
             window_,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);
         SendMessageW(control(id),WM_SETFONT,reinterpret_cast<WPARAM>(font_),TRUE);
     }
+    int primary() const {
+        if(!doc_) return open_wav;
+        return doc_->notes.empty()?transcribe_wav:export_notes;
+    }
     void refresh() {
         const bool ready=doc_&&!busy();
         if(busy()&&GetActiveWindow()==window_&&IsChild(window_,GetFocus())) SetFocus(window_);
         for(const auto& [id,name]:buttons) {
             (void)name;
             bool enabled=ready;
-            if(id==open_wav || id==open_project) enabled=!busy();
+            if(id==open_wav || id==open_project || id==try_demo) enabled=!busy();
             if(id==undo_edit) enabled=ready&&!undo_.empty();
             if(id==redo_edit) enabled=ready&&!redo_.empty();
             if(id==apply_note||id==delete_note||id==hear_source) enabled=ready&&selected_.has_value();
             if(id==previous_note||id==next_note) enabled=ready&&!doc_->notes.empty();
             if(id==show_exports) enabled=ready&&!export_path_.empty();
             EnableWindow(control(id),enabled);
+            InvalidateRect(control(id),nullptr,FALSE);
         }
         for(int id:{start_edit,end_edit,pitch_edit}) EnableWindow(control(id),ready&&selected_.has_value());
         std::wstring selection=L"No note selected";
@@ -985,6 +1035,11 @@ class Editor {
             max?static_cast<int>(origin_*100000/max):0,0};
         SetScrollInfo(control(time_scroll),SB_CTL,&slider,TRUE);
         EnableWindow(control(time_scroll),ready&&max!=0);
+        const wchar_t* guide=busy()?L"Working on this device…":
+            !doc_?L"1 / 3    Open a recording or try the demo":
+            doc_->notes.empty()?L"2 / 3    Choose Transcribe to find the notes":
+            L"3 / 3    Review the notes, then export MIDI";
+        SetWindowTextW(control(guide_text),guide);
         std::wstring title=L"SoundTaker beta";
         if(doc_) title+=L" - "+(opened_path_.empty()?source_name(doc_->rec).filename().wstring():opened_path_.filename().wstring());
         if(dirty()) title+=L" *";
@@ -995,27 +1050,38 @@ class Editor {
 public:
     explicit Editor(const fs::path& trace_path,bool unavailable_audio_once,bool cancel_capture_once)
         :trace_(trace_path),cancel_capture_once_(cancel_capture_once),audio_(unavailable_audio_once) {}
-    ~Editor() {release_background();if(font_)DeleteObject(font_);}
+    ~Editor() {
+        release_background();
+        for(auto font:{font_,strong_,heading_,display_}) if(font) DeleteObject(font);
+    }
     bool trace_enabled() const {return trace_.enabled();}
     void window_ready() {trace_.mark("window_ready");}
     void create(HWND window) {
         window_=window;
-        font_=CreateFontW(-15,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,0,0,
-                          CLEARTYPE_QUALITY,0,L"Segoe UI");
+        const auto face=[](int size,int weight) {
+            return CreateFontW(-size,0,0,0,weight,FALSE,FALSE,FALSE,DEFAULT_CHARSET,0,0,
+                               CLEARTYPE_QUALITY,0,L"Segoe UI");
+        };
+        font_=face(15,FW_NORMAL);
+        strong_=face(14,FW_SEMIBOLD);
+        heading_=face(19,FW_BOLD);
+        display_=face(26,FW_SEMIBOLD);
         for(const auto& [id,title]:buttons) {
             if(id!=apply_note) add_control(id,L"BUTTON",title,BS_OWNERDRAW|WS_TABSTOP);
         }
         // Native accessibility takes an edit field's name from its preceding static label.
         add_control(start_label,L"STATIC",L"Start (seconds)",0);
-        add_control(start_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP,WS_EX_CLIENTEDGE);
+        add_control(start_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP);
         add_control(end_label,L"STATIC",L"End (seconds)",0);
-        add_control(end_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP,WS_EX_CLIENTEDGE);
+        add_control(end_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP);
         add_control(pitch_label,L"STATIC",L"MIDI pitch",0);
-        add_control(pitch_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP,WS_EX_CLIENTEDGE);
+        add_control(pitch_edit,L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP);
         add_control(apply_note,L"BUTTON",L"Apply",BS_OWNERDRAW|WS_TABSTOP);
         add_control(time_scroll,L"SCROLLBAR",L"Timeline",SBS_HORZ);
         add_control(status_text,L"STATIC",status_label_.c_str(),SS_ENDELLIPSIS);
         add_control(selection_text,L"STATIC",selection_label_.c_str(),SS_ENDELLIPSIS);
+        add_control(guide_text,L"STATIC",L"",SS_RIGHT|SS_NOPREFIX);
+        SendMessageW(control(guide_text),WM_SETFONT,reinterpret_cast<WPARAM>(strong_),TRUE);
         live_.register_label(control(status_text));
         live_.register_label(control(selection_text));
         SetTimer(window_,1,30,nullptr);
@@ -1028,30 +1094,36 @@ public:
     }
     void layout() {
         const auto r=client();
-        int x=12;
-        for(const auto& [id,name]:buttons) {
-            (void)name;
-            if(id==apply_note||id>=previous_note) continue;
-            if(id==audition_note) x=12;
-            const int w=id<=export_notes?103:72;
-            MoveWindow(control(id),x,id<audition_note?12:49,w,30,TRUE);
-            x+=w+6;
-        }
-        x+=9;
+        MoveWindow(control(guide_text),r.right-395,16,377,22,TRUE);
+        // A shared left rail keeps all three tool rows aligned with the waveform.
+        int x=gutter;
+        const auto place=[&](int id,int y,int w,int gap=6) {
+            MoveWindow(control(id),x,y,w,32,TRUE);
+            x+=w+gap;
+        };
+        place(open_wav,53,103); place(open_project,53,110); place(try_demo,53,88,17);
+        place(transcribe_wav,53,107,17);
+        place(save_project,53,109); place(save_as,53,78,17);
+        place(export_notes,53,83); place(show_exports,53,150);
+        x=gutter;
+        place(play_wav,94,71); place(stop_wav,94,68); place(toggle_loop,94,84,17);
+        place(previous_note,94,113); place(next_note,94,95);
+        place(hear_source,94,105); place(audition_note,94,90,17);
+        place(zoom_out,94,93); place(zoom_in,94,87);
+        x=gutter;
+        place(undo_edit,147,65); place(redo_edit,147,65,17);
+        place(add_note,147,59); place(delete_note,147,70,17);
         for(const auto& [l,e]:std::array<std::pair<int,int>,3>{{
             {start_label,start_edit},{end_label,end_edit},{pitch_label,pitch_edit}}}) {
-            MoveWindow(control(l),x,42,106,20,TRUE);
-            MoveWindow(control(e),x,63,100,25,TRUE);
-            x+=108;
+            const int w=e==pitch_edit?85:110;
+            MoveWindow(control(l),x,129,w,20,TRUE);
+            field_boxes_[e-start_edit]={x,148,x+w,179};
+            MoveWindow(control(e),x+2,153,w-4,22,TRUE);
+            SendMessageW(control(e),EM_SETMARGINS,EC_LEFTMARGIN|EC_RIGHTMARGIN,MAKELPARAM(5,3));
+            x+=w+8;
         }
-        MoveWindow(control(apply_note),x,62,60,26,TRUE);
-        x=12;
-        for(const auto& [id,w]:std::array<std::pair<int,int>,5>{{
-            {previous_note,108},{next_note,86},{hear_source,100},{show_exports,145},{save_as,78}}}) {
-            MoveWindow(control(id),x,92,w,30,TRUE);
-            x+=w+6;
-        }
-        MoveWindow(control(selection_text),x+8,99,std::max(1L,r.right-x-20),21,TRUE);
+        place(apply_note,147,68,14);
+        MoveWindow(control(selection_text),x,153,std::max(1L,r.right-x-10),24,TRUE);
         MoveWindow(control(time_scroll),gutter,r.bottom-42,width(),16,TRUE);
         MoveWindow(control(status_text),12,r.bottom-23,std::max(1L,r.right-24),20,TRUE);
         invalidate();
@@ -1060,6 +1132,17 @@ public:
         constexpr wchar_t mediafilter[]=L"Supported audio and video (*.wav; *.mp3; *.mp4)\0*.wav;*.mp3;*.mp4\0"
             L"PCM WAV (*.wav)\0*.wav\0MP3 audio (*.mp3)\0*.mp3\0MP4 video or audio (*.mp4)\0*.mp4\0\0";
         constexpr wchar_t projectfilter[]=L"SoundTaker project (*.stk)\0*.stk\0\0";
+        if(id==try_demo) {
+            if(busy()||!confirm_leave()) return;
+            stop();
+            next_path_.clear();
+            relinking_=false;
+            job_=std::async(std::launch::async,example_project);
+            operation_=Operation::open;
+            status(L"Preparing the demo melody...");
+            refresh();
+            return;
+        }
         if(id==open_wav||id==open_project) {
             if(busy()) return;
             const bool project=id==open_project;
@@ -1262,17 +1345,23 @@ public:
 
     void button(const DRAWITEMSTRUCT& item) const {
         const bool disabled=(item.itemState&ODS_DISABLED)!=0;
-        const bool emphasized=item.CtlID==transcribe_wav||item.CtlID==play_wav||
-            item.CtlID==export_notes||(item.CtlID==toggle_loop&&loop_);
-        const auto color=disabled?tile:((item.itemState&ODS_SELECTED)?RGB(60,105,106):(emphasized?accent:tile));
-        fill(item.hDC,item.rcItem,color);
-        const auto border=CreateSolidBrush(grid);
-        FrameRect(item.hDC,&item.rcItem,border);
-        DeleteObject(border);
+        const bool emphasized=int(item.CtlID)==primary();
+        const bool loop=item.CtlID==toggle_loop&&loop_;
+        const bool pressed=(item.itemState&ODS_SELECTED)!=0;
+        const auto color=disabled?RGB(22,32,45):emphasized?(pressed?RGB(85,190,165):accent):
+                         pressed?RGB(46,75,89):loop?RGB(28,64,63):tile;
+        const auto dc=item.hDC;
+        fill(dc,item.rcItem,base);
+        const auto oldPen=SelectObject(dc,GetStockObject(DC_PEN));
+        const auto oldBrush=SelectObject(dc,GetStockObject(DC_BRUSH));
+        SetDCPenColor(dc,disabled?grid:emphasized||loop?accent:RGB(63,84,104));
+        SetDCBrushColor(dc,color);
+        RoundRect(dc,0,0,item.rcItem.right,item.rcItem.bottom,10,10);
+        SelectObject(dc,oldPen);SelectObject(dc,oldBrush);
         wchar_t name[64]{};
         GetWindowTextW(item.hwndItem,name,64);
-        const auto before=SelectObject(item.hDC,font_);
-        label(item.hDC,name,item.rcItem,disabled?sub:emphasized?base:ink,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
+        const auto before=SelectObject(item.hDC,strong_);
+        label(item.hDC,name,item.rcItem,disabled?RGB(140,158,177):emphasized?base:loop?accent:ink,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
         if((item.itemState&ODS_FOCUS)!=0) {
             auto r=item.rcItem;
             InflateRect(&r,-4,-4);
@@ -1280,19 +1369,58 @@ public:
         }
         SelectObject(item.hDC,before);
     }
-    HBRUSH static_brush(HDC dc) const {
-        SetTextColor(dc,sub);
-        SetBkColor(dc,base);
+    HBRUSH static_brush(HDC dc,int id) const {
+        const bool edit=id==start_edit||id==end_edit||id==pitch_edit;
+        const auto bg=edit?tile:base;
+        SetTextColor(dc,edit?ink:id==guide_text?accent:id==selection_text&&selected_?hot:sub);
+        SetBkColor(dc,bg);
+        SetDCBrushColor(dc,bg);
         return static_cast<HBRUSH>(GetStockObject(DC_BRUSH));
     }
     void draw(HDC dc,RECT r) const {
         fill(dc,r,base);
+        const auto normal=SelectObject(dc,heading_);
+        for(int i=0;i<5;++i) {
+            constexpr int heights[]{4,9,14,8,4};
+            fill(dc,{17+5*i,25-heights[i],20+5*i,25+heights[i]},accent);
+        }
+        label(dc,L"SoundTaker",{49,4,168,44},ink);
+        SelectObject(dc,font_);
+        stroke(dc,grid,174,15,174,35);
+        const auto name=doc_?source_name(doc_->rec).filename().wstring():L"Audio to MIDI";
+        label(dc,name,{190,5,r.right-400,45},sub);
+        stroke(dc,grid,12,45,r.right-12,45);
+        SelectObject(dc,strong_);
+        label(dc,L"File",{17,53,76,85},sub);
+        label(dc,L"Listen",{17,94,76,126},sub);
+        label(dc,L"Edit",{17,147,76,179},sub);
+        for(auto box:field_boxes_) {
+            fill(dc,box,RGB(67,87,109));
+            InflateRect(&box,-1,-1);
+            fill(dc,box,tile);
+        }
+        stroke(dc,grid,12,187,r.right-12,187);
+        SelectObject(dc,normal);
         if(!doc_) {
-            label(dc,L"Transcribe a solo guitar recording", {24,151,r.right-24,180},ink);
-            label(dc,L"Choose Open audio, then Transcribe. Use a melody with one note sounding at a time.",
-                  {24,184,r.right-24,212},sub);
-            label(dc,L"WAV opens directly. MP3 and MP4 require a separate FFmpeg installation.",
-                  {24,214,r.right-24,242},sub);
+            const int y=std::max(wave_top+6,(int(r.bottom)+wave_top-249)/2);
+            const int left=(r.right-840)/2;
+            SelectObject(dc,display_);
+            label(dc,L"Turn a solo melody into MIDI",{left,y,left+820,y+37},ink);
+            SelectObject(dc,normal);
+            label(dc,L"Choose Open audio for a recording with one note at a time. No file handy? Choose Try demo.",
+                  {left,y+40,left+830,y+65},sub);
+            const wchar_t* titles[]{L"1    Open audio",L"2    Transcribe",L"3    Review and export"};
+            const wchar_t* first[]{L"Start with a WAV or the demo.",L"Find notes in the recording.",L"Click a note to check its pitch."};
+            const wchar_t* second[]{L"MP3 and MP4 require FFmpeg.",L"Each block is one note.",L"Choose Export to save MIDI."};
+            for(int i=0;i<3;++i) {
+                const int x=left+i*286;
+                stroke(dc,i==0?accent:grid,x,y+87,x+263,y+87);
+                SelectObject(dc,heading_);
+                label(dc,titles[i],{x,y+99,x+270,y+128},i==0?accent:ink);
+                SelectObject(dc,normal);
+                label(dc,first[i],{x,y+131,x+270,y+156},sub);
+                label(dc,second[i],{x,y+155,x+270,y+180},sub);
+            }
             return;
         }
         const auto& rec=doc_->rec;
@@ -1325,9 +1453,13 @@ public:
             const int y=ypos(midi), chroma=midi%12;
             const bool black=chroma==1||chroma==3||chroma==6||chroma==8||chroma==10;
             fill(dc,{gutter,y,right(),y+row},black?base:tile);
-            fill(dc,{12,y,gutter-6,y+row},black?base:tile);
+            const bool active=selected_&&doc_->notes[*selected_].midi==midi;
+            fill(dc,{12,y,gutter-2,y+row},RGB(161,178,192));
+            fill(dc,{12,y,gutter-2,y+row-1},RGB(211,222,231));
+            const int edge=black?gutter-14:gutter-2;
+            fill(dc,{12,y,edge,y+row-1},active?hot:black?tile:RGB(211,222,231));
             stroke(dc,grid,gutter,y,right(),y);
-            label(dc,wide(note_name(midi)),{17,y,gutter-8,y+row},chroma==0?ink:sub);
+            label(dc,wide(note_name(midi)),{17,y,edge-4,y+row},black&&!active?ink:base,DT_SINGLELINE|DT_VCENTER|DT_RIGHT);
         }
         const std::array<double,13> sizes{.05,.1,.2,.5,1,2,5,10,20,60,120,300,600};
         const auto threshold=double(visible_)*90/(width()*double(rec.info.sample_rate));
@@ -1380,8 +1512,15 @@ public:
         if(!doc_) return {};
         const auto cursor=drag_==Drag::seek?seek_preview_:cursor_;
         if(cursor<origin_||cursor>origin_+visible_) return {};
-        stroke(dc,ink,xpos(cursor),wave_top+20,xpos(cursor),bottom());
+        stroke(dc,hot,xpos(cursor),wave_top+20,xpos(cursor),bottom());
         return cursor;
+    }
+    void print_client(HDC dc) const {
+        const int saved=SaveDC(dc);
+        SelectObject(dc,font_);
+        draw(dc,client());
+        draw_playhead(dc);
+        RestoreDC(dc,saved);
     }
     void paint() const {
         const auto started=trace_.enabled()?std::chrono::steady_clock::now():std::chrono::steady_clock::time_point{};
@@ -1412,7 +1551,11 @@ public:
         }
     }
     void mouse_down(int x,int y,WPARAM keys) {
-        if(!doc_||busy()||x<gutter||x>right()||y<wave_top||y>=bottom())return;
+        if(!doc_||busy()||x>right()||y<wave_top||y>=bottom())return;
+        if(x<gutter) {
+            if(x>=12 && y>=roll_top && y<roll_top+rows()*row) audition(pitch(y));
+            return;
+        }
         SetFocus(window_);
         anchor_=sample(x);
         if(y<roll_top) {
@@ -1529,6 +1672,14 @@ public:
         open_async(std::move(path),project);
     }
     bool shortcut(WPARAM key,HWND target) {
+        if(key==VK_RETURN&&target&&IsChild(window_,target)) {
+            const int id=GetDlgCtrlID(target);
+            if(id>=start_edit&&id<=pitch_edit) {command(apply_note);return true;}
+            for(const auto& entry:buttons) if(id==entry.first&&IsWindowEnabled(target)) {
+                command(id);
+                return true;
+            }
+        }
         if(GetKeyState(VK_CONTROL)>=0) return false;
         if(key=='O') {command(GetKeyState(VK_SHIFT)<0?open_project:open_wav);return true;}
         if(key=='S') {command(GetKeyState(VK_SHIFT)<0?save_as:save_project);return true;}
@@ -1564,11 +1715,13 @@ LRESULT CALLBACK window_proc(HWND window,UINT message,WPARAM wparam,LPARAM lpara
         case WM_SIZE:editor->layout();return 0;
         case WM_ERASEBKGND:return 1;
         case WM_PAINT:editor->paint();return 0;
+        case WM_PRINTCLIENT:editor->print_client(reinterpret_cast<HDC>(wparam));return 0;
         case WM_TIMER:editor->tick();return 0;
         case WM_DRAWITEM:editor->button(*reinterpret_cast<DRAWITEMSTRUCT*>(lparam));return TRUE;
+        case WM_CTLCOLOREDIT:
         case WM_CTLCOLORSTATIC:
-            SetDCBrushColor(reinterpret_cast<HDC>(wparam),base);
-            return reinterpret_cast<LRESULT>(editor->static_brush(reinterpret_cast<HDC>(wparam)));
+            return reinterpret_cast<LRESULT>(editor->static_brush(reinterpret_cast<HDC>(wparam),
+                GetDlgCtrlID(reinterpret_cast<HWND>(lparam))));
         case WM_COMMAND:
             if(HIWORD(wparam)==BN_CLICKED)editor->command(LOWORD(wparam));
             return 0;
@@ -1697,6 +1850,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show) {
     if(!window)return 1;
     ShowWindow(window,show);
     UpdateWindow(window);
+    if(open.empty()) SetFocus(GetDlgItem(window,open_wav));
     editor.window_ready();
     try{editor.launch_file(std::move(open));}catch(const std::exception& error){editor.show_error(error);}
     MSG message{};

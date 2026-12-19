@@ -6,17 +6,17 @@ Turn a solo guitar recording into editable notes and a MIDI file. SoundTaker wor
 
 [![Open SoundTaker to play the demo or drop in a recording. The piano roll shows detected pitches under the waveform.](docs/images/web-editor.png)](https://axleonex.github.io/SoundTaker/)
 
-Press **Play** to try the demo. Drop a WAV onto the editor or choose **Open audio**. Transcription starts automatically. Drag a note to correct it, then choose **Export → MIDI**. **Save project** downloads a ZIP you can reopen later.
+Use the **File**, **Listen** and **Edit** rows in either editor. In the browser, press **Play** to hear the demo. Drop a WAV onto the editor or choose **Open audio**. Transcription starts automatically. Drag a note to correct it, then choose **Export → MIDI**. **Save project** downloads a ZIP you can reopen later.
 
 Use **Install** for offline access in supported browsers. MP3 and MP4 support depends on your browser’s audio codecs. For desktop downloads, choose **Downloads** in the editor or use the links below.
 
 ## Windows app
 
-**[Download SoundTaker for Windows x64 (ZIP)](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.6.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
+**[Download SoundTaker for Windows x64 (ZIP)](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.7/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.7.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
 
 ### Install and open SoundTaker
 
-1. **Download** the ZIP above. It contains the standalone app, version `0.1.0-beta.6`. If you’re on the [release page](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.6), choose **Standalone** under **Assets**. GitHub’s **Code → Download ZIP** gives you the source code.
+1. **Download** the ZIP above. It contains the standalone app, version `0.1.0-beta.7`. If you’re on the [release page](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.7), choose **Standalone** under **Assets**. GitHub’s **Code → Download ZIP** gives you the source code.
 2. **Extract** the ZIP. Open **Downloads** in File Explorer, right-click the ZIP, choose **Extract All**, then **Extract**. [See Microsoft’s ZIP instructions](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files).
 3. **Launch the editor.** Open the extracted folder and look inside the folder whose name starts with `SoundTaker-Standalone`. Double-click **`SoundTakerDesktop.exe`**. The other program, `soundtaker.exe`, is for the command line.
 
@@ -24,11 +24,11 @@ There’s no installer. The beta is unsigned. Keep the extracted folder and open
 
 ### Make your first MIDI file
 
-Start with a short WAV recording. You don’t need any plugins. The desktop app accepts up to 20 minutes of audio. For other formats, [set up MP3 and MP4 support](#open-mp3-and-mp4-files) first.
+Start with a short WAV recording or choose **Try demo** to practice without a file. You don’t need any plugins. The desktop app accepts up to 20 minutes of audio. For other formats, [set up MP3 and MP4 support](#open-mp3-and-mp4-files) first.
 
-1. Click **Open audio** and choose your recording. Wait for the green waveform to appear.
+1. Choose **Open audio** or **Try demo** in the **File** row. Wait for the green waveform to appear.
 2. Click **Transcribe** and wait for **Draft ready**. Each block below the waveform is a note.
-3. Click a block. **Hear source** plays the recording and **Audition** plays the detected pitch. Drag the block up or down to correct it.
+3. Click a block. **Hear source** plays the recording and **Audition** plays the detected pitch. Drag the block up or down to correct it, or enter an exact **MIDI pitch** and choose **Apply**.
 4. Click **Save project** to keep editing later. [Keep the linked WAV with your .stk project](docs/MANUAL.md#reopen-or-move-a-project).
 5. Choose **Export → MIDI (.mid)** and save the file. Click **Open export folder** to find it, then import it into an instrument track in your music program.
 

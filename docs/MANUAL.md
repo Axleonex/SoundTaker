@@ -7,16 +7,20 @@
 ![SoundTaker browser editor with the Open audio, Save project and Export controls above the waveform and piano roll.](images/web-editor.png)
 
 1. Choose **Open audio** or drop a recording on the editor. Use a short, clear melody with one note at a time. WAV is the most reliable choice. MP3, MP4 and other formats need a browser that can decode the audio track. The limits are 20 minutes and 192 MiB per input file. Large recordings need more memory.
-2. Wait for the notes to appear. Click the waveform to seek. Use **+** to zoom around the playhead and **Fit** to see the whole recording.
-3. Select a note and press **Audition**. An asterisk marks uncertain pitch. Drag up or down to change pitch, or use the up and down arrows. Drag the right edge to resize. Enter **Start** and **End** in seconds for precise timing. Notes cannot overlap. Double-click a gap to add a note. Use **Undo** to reverse an edit.
+2. Wait for the automatic draft. **Transcribe** creates a fresh draft, and **Undo** restores the previous one. Click the waveform to seek. Use **Zoom in** to zoom around the playhead and **Fit** to see the whole recording.
+3. Select a note. Compare **Hear source** with **Audition**. An asterisk marks uncertain pitch. Drag up or down to change pitch, or use the up and down arrows. Drag the right edge to resize. For exact edits, enter **Start** and **End** in seconds and a **MIDI pitch** from 0 to 127, then choose **Apply**. Notes cannot overlap. Double-click a gap to add a note. Use **Undo** to reverse an edit.
 4. Choose **Export** for MIDI, note tables, Audacity labels, source WAV or all files together. WAV contains the recording. To hear your corrected pitches in a music program, import the MIDI into an instrument track.
-5. Before closing the tab, choose **Save project** and keep the downloaded ZIP. Open that ZIP again with **Open audio**. For Windows, extract it first and keep the .stk and WAV together. To open a Windows project in the browser, select both files at once.
+5. Before closing the tab, choose **Save project** and keep the downloaded ZIP. Choose **Save as** to name a copy. Reopen a ZIP with **Open project**. For Windows, extract it first and keep the .stk and WAV together. To open a Windows project in the browser, select both files at once.
 
 Choose **Install** to add the web app where supported. Open it online once so the app can cache its files. Clearing site data removes the offline copy. Save your work to a file before you leave. The editor keeps unsaved changes in memory.
 
 ## Use the Windows app
 
-Follow the five steps below to turn a guitar recording into a MIDI file. The example uses a short melody with four notes. You can follow along with your own recording.
+**First time here?** In the **File** row, choose **Try demo**, then **Transcribe**. You can edit and export this melody like any other recording. The demo has 19 notes. The shorter four-note recording below makes the individual edits easier to see.
+
+The mint button shows the next step. **Listen** groups playback, note comparison and zoom. **Edit** keeps undo, note changes and precise timing together. Press **Tab** or **Shift+Tab** to move between available controls. **Enter** activates a focused button or applies values in the note fields.
+
+Follow the five steps below with your own guitar recording.
 
 [MP3 and MP4](#open-mp3-and-mp4-files) · [Export formats](#choose-an-export-format) · [Shortcuts](#keyboard-shortcuts) · [Live plugins](#use-soundtaker-live) · [Vamp](#use-vamp-in-sonic-visualiser) · [Troubleshooting](#troubleshooting)
 
@@ -32,7 +36,7 @@ For your first try, use a short recording of one guitar playing one note at a ti
 
 Click **Open audio** in the top left and choose a WAV file. A green waveform appears when the recording is ready. Use **Open project** only when you want to return to a saved SoundTaker project.
 
-![The Open audio button is outlined in yellow at the top left of the window.](images/open.png)
+![Open audio and Try demo are outlined in yellow in the File row.](images/open.png)
 
 WAV files open directly. For an MP3 or MP4, [set up FFmpeg](#open-mp3-and-mp4-files) first. If the video has several audio tracks, choose the one with your melody.
 
@@ -52,7 +56,7 @@ Each block in the grid below the waveform is a note. Read from left to right. Hi
 
 ![Callout 1 marks the selected E3 block. Callout 2 marks Hear source. Callout 3 marks Audition.](images/listen.png)
 
-Use **Previous note** and **Next note** to move through the draft. Give notes marked **Check pitch** an extra listen.
+Click a piano key to hear its pitch. Use **Previous note** and **Next note** to move through the draft. Give notes marked **Check pitch** an extra listen.
 
 ## 4. Correct the draft
 
@@ -77,7 +81,7 @@ To enter values directly, change **Start (seconds)**, **End (seconds)** or **MID
 2. Click **Export** to see the available file types.
 3. Choose **MIDI (.mid)**, pick a folder and save the file. Click **Open export folder** to find it.
 
-![Callout 1 marks Save project. Callout 2 marks Export. Callout 3 marks MIDI at the top of the menu.](images/save-export.png)
+![Callout 1 marks Save project and callout 2 marks Export in the File row.](images/save-export.png)
 
 **MIDI tells an instrument which notes to play.** To hear them in another music program, import the file on a track with an instrument. To take the original sound with you, also export **Source audio (.wav)**.
 

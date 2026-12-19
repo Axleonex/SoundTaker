@@ -62,8 +62,8 @@ def verify(url, output, channel, media):
         page.set_default_timeout(12000)
         one = page.locator
 
-        def open_files(files):
-            one("#picker").set_input_files(files)
+        def open_files(files, picker="#picker"):
+            one(picker).set_input_files(files)
             expect(one("#busy")).to_be_hidden(timeout=30000)
 
         def export(kind):
@@ -83,12 +83,12 @@ def verify(url, output, channel, media):
         expect(one("#offline")).to_contain_text("Ready offline")
         assert page.evaluate("matchMedia('(display-mode: browser)').matches")
         assert page.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(m=>m.icons.length===2)")
-        for width, height in [(320, 690), (390, 844), (768, 800), (1344, 860)]:
+        for width, height in [(320, 690), (390, 844), (768, 800), (1014, 740), (1344, 860)]:
             page.set_viewport_size(dict(width=width, height=height))
             page.wait_for_timeout(100)
             assert page.evaluate("document.body.scrollWidth <= innerWidth")
-            assert page.evaluate("""[...document.querySelectorAll('.actions button,.selection button,.zoom button')]
-                .every(el=>el.getBoundingClientRect().right <= innerWidth)""")
+            assert page.evaluate("""[...document.querySelectorAll('.row button,#fields input,.monitor button')]
+                .every(el=>el.getBoundingClientRect().right <= innerWidth && el.clientWidth>0 && el.clientWidth>=el.scrollWidth-1)""")
             print("Layout", width, page.evaluate("[document.body.scrollHeight, document.querySelector('#grid').clientHeight]"))
             if width in (390, 1344):
                 page.screenshot(path=output / f"editor-{width}.png", full_page=True)
@@ -97,6 +97,9 @@ def verify(url, output, channel, media):
             expect(one("#"+panel)).to_be_visible()
             page.keyboard.press("Escape")
         assert one("#apps a[href$='.zip']").count() == 3
+        expect(one("#open")).to_have_class("primary")
+        one("#hear").click()
+        one("#listen").click()
         one("#play").click()
         expect(one("#seek")).not_to_have_value("0")
         one("#notes").click()
@@ -122,8 +125,22 @@ def verify(url, output, channel, media):
         one("#undo").click()
         expect(one("#pitch")).to_have_text("F#4")
         one("#end").fill("1.425")
-        one("#end").press("Tab")
-        expect(one("#end")).to_have_value("1.425")
+        one("#midi").fill("67")
+        one("#apply").click()
+        expect(one("#pitch")).to_have_text("G4")
+        expect(one("#end")).to_have_value("1.425000")
+        one("#grid").press("Control+ArrowDown")
+        expect(one("#pitch")).to_have_text("F#4")
+        one("#transcribe").click()
+        expect(one("#busy")).to_be_hidden(timeout=20000)
+        expect(one("#midi")).to_have_value("52")
+        one("#undo").click()
+        expect(one("#pitch")).to_have_text("F#4")
+        one("#end").fill("2")
+        one("#apply").click()
+        expect(one("#status")).to_contain_text("adjacent notes")
+        one("#end").fill("1.425000")
+        one("#apply").click()
         saved = export("project")
         with zipfile.ZipFile(saved) as z:
             assert z.testzip() is None and len(z.namelist()) == 2
@@ -139,11 +156,21 @@ def verify(url, output, channel, media):
         context.set_offline(True)
         page.reload()
         expect(one(".bar")).to_have_count(19, timeout=20000)
-        open_files(saved)
+        open_files(saved, "#projects")
         assert not one("#problem").is_visible(), one("#message").inner_text()
         one(".bar").nth(3).click()
         expect(one("#pitch")).to_have_text("F#4")
-        expect(one("#end")).to_have_value("1.425")
+        expect(one("#end")).to_have_value("1.425000")
+        one("#saveAs").click()
+        one("#projectName").fill("Named take")
+        with page.expect_download() as event:
+            one("#nameForm button").click()
+        assert event.value.suggested_filename == "Named take-project.zip"
+        with zipfile.ZipFile(event.value.path()) as z:
+            assert set(z.namelist()) == {"Named take.wav", "Named take.stk"}
+        one("#transcribe").click()
+        one("#cancel").click()
+        expect(one("#pitch")).to_have_text("F#4")
         print("Demo, playback, editing, history, downloads, offline reload and project reopen passed")
         for rate in (44100, 48000):
             wav = output / f"tones-{rate}.wav"
@@ -176,6 +203,13 @@ def verify(url, output, channel, media):
         page.keyboard.press("Escape")
         open_files([parts["stk"], parts["wav"]])
         expect(one(".bar")).to_have_count(19)
+        one("#example").click()
+        expect(one("#busy")).to_be_visible()
+        one("#cancel").click()
+        expect(one("#demo")).to_be_hidden()
+        one("#example").click()
+        expect(one("#demo")).to_be_visible(timeout=20000)
+        expect(one("#midi")).to_have_value("64")
         assert not errors, errors
         # Edge's own downloads panel fetches local icons through edge://.
         unexpected = [(method, target) for method, target in requests

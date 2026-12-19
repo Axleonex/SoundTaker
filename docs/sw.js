@@ -1,5 +1,5 @@
 const prefix='soundtaker-'+self.registration.scope+'-';
-const version=prefix+'1';
+const version=prefix+'2';
 const assets=['./','./index.html','./manifest.webmanifest',
   ...['theme.css','main.js','audio.js','files.js','worker.js','engine.wasm',
       'icon.svg','icon-192.png','icon-512.png','NOTICE.txt'].map(name=>'./app/'+name)];
