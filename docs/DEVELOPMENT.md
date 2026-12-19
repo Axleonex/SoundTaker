@@ -90,6 +90,19 @@ cmake --install build-live --prefix .\build-live\package
 
 The `live-plugins` test loads all three modules and compares note-on and note-off events, repeat detection, audio passthrough and recovery from a full event buffer at 44.1, 48 and 96 kHz. CLAP is tested with both MIDI and native note events.
 
+## Package a Windows release
+
+Use a clean x64 build with the desktop, live plugins, Vamp and open Windows runtime enabled. Update the release tag in the README and browser download links together. Increment the cache version in `docs/sw.js`. Use the compiler variable from the standalone instructions and install Python Markdown for the illustrated manual.
+
+```powershell
+cmake -S . -B build-full -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON -DSOUNDTAKER_BUILD_DESKTOP=ON -DSOUNDTAKER_BUILD_LIVE=ON -DSOUNDTAKER_BUILD_VAMP=ON
+cmake --build build-full
+ctest --test-dir build-full --output-on-failure
+python tools/package_windows.py build-full v0.1.0-beta.8 build-full/packages
+```
+
+The packager checks the four download URLs in both locations, renders the manual, stages the build and writes **Complete**, **Standalone**, **Live** and **Vamp** ZIPs plus `SHA256SUMS.txt`. Complete contains the editor and both plugin sets. The narrower packages keep only their respective binaries, documentation and notices. Test the extracted files before publication.
+
 ## Command-line tool
 
 For command-line use, choose a new output directory on each run. Input is mono or stereo PCM WAV at 44.1 or 48 kHz and 16 or 24 bits. `--help` lists controls for tuning, pitch range, sensitivity, minimum note duration and stereo channel. YIN is the CLI default. Use `--detector mpm` for the McLeod Pitch Method.

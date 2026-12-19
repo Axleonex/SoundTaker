@@ -26,7 +26,7 @@ Follow the five steps below with your own guitar recording.
 
 ## Before you start
 
-On 64-bit Windows, get the **Standalone** ZIP from [SoundTaker releases](https://github.com/Axleonex/SoundTaker/releases). Under **Assets**, choose the file with **Standalone** in its name. The source code ZIP is for developers.
+On 64-bit Windows, get the **Standalone** ZIP from [SoundTaker releases](https://github.com/Axleonex/SoundTaker/releases). Under **Assets**, choose **Complete** for the editor and all four SoundTaker plugins, or **Standalone** for the editor alone. If you already have the editor, **Live** and **Vamp** are available separately. The source code ZIP is for developers.
 
 Right-click the ZIP, choose **Extract All**, and open **SoundTakerDesktop.exe** in the extracted folder. There’s no installer. The Windows beta is unsigned.
 
@@ -126,11 +126,20 @@ ffmpeg/
 
 Already have FFmpeg? You can set the Windows environment variable `SOUNDTAKER_FFMPEG_DIR` to the folder containing both programs. This setting takes priority over the folder beside the app.
 
+## Use MIDI in LMMS
+
+Use the browser editor, Standalone or Complete. LMMS imports a MIDI file directly. You do not need to install a SoundTaker plugin for this workflow.
+
+1. In SoundTaker, review the detected notes and choose **Export → MIDI**. Keep the downloaded `.mid` file.
+2. In LMMS, start a new project. Choose **Project → Import** and select the MIDI file. Open the imported pattern in the piano roll to edit its notes.
+3. Press Play. If the notes are visible but silent, assign an instrument or load a SoundFont. See the [LMMS import guide](https://docs.lmms.io/user-manual/getting-started/faq).
+4. If the timing differs from the audio, check the tempo. SoundTaker uses **120 BPM** to preserve note times in seconds. In our LMMS 1.2.2 Linux test, the project kept its original 140 BPM. Setting the test project to 120 BPM restored timing to within the LMMS grid. Use a new project to avoid changing the tempo of an existing song.
+
 ## Use SoundTaker Live
 
-Choose the **Live** ZIP to send notes to another program while audio plays. Your program must support one of the formats below **and** let you record note output from an audio effect. If it can’t, [export MIDI from the desktop app](#5-save-your-work-and-export-midi).
+Choose the **Complete** or **Live** ZIP to send notes to another program while audio plays. Your program must support one of the formats below **and** let you record note output from an audio effect. If it can’t, [export MIDI from the desktop app](#5-save-your-work-and-export-midi).
 
-Extract the ZIP and install **one** format in a folder your music program scans for plugins.
+Extract the ZIP and open the folder named **LV2**, **CLAP** or **VST3**. Install **one** format in a folder your music program scans for plugins.
 
 | Format | Copy this | Audio track |
 | --- | --- | --- |
@@ -147,7 +156,7 @@ The plugin sends notes on channel 1 at a fixed velocity. Notes may start a few t
 
 ## Use Vamp in Sonic Visualiser
 
-1. Extract the **Vamp** ZIP. Copy `soundtaker-vamp.dll` from the `vamp` folder into a Vamp plugin folder that Sonic Visualiser scans.
+1. Extract the **Complete** or **Vamp** ZIP. Copy `soundtaker-vamp.dll` from the `vamp` folder into a Vamp plugin folder that Sonic Visualiser scans.
 2. Restart Sonic Visualiser and open a mono WAV at 44.1 or 48 kHz, up to 30 minutes long.
 3. Choose the **SoundTaker Notes** transform. The new Notes layer shows the pitch, start and duration of each detected note.
 

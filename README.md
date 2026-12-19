@@ -2,7 +2,7 @@
 
 Turn a solo guitar recording into editable notes and a MIDI file. SoundTaker works best with one note at a time. Your audio stays on your device.
 
-**[Launch SoundTaker in your browser](https://axleonex.github.io/SoundTaker/)** · [Browser instructions](docs/MANUAL.md#use-the-browser-editor) · [Windows app](#windows-app) · [Plugins](#optional-plugins)
+**[Launch SoundTaker in your browser](https://axleonex.github.io/SoundTaker/)** · [Browser instructions](docs/MANUAL.md#use-the-browser-editor) · [Windows app](#windows-app) · [Music programs and plugins](#use-soundtaker-with-your-music-program)
 
 [![Open SoundTaker to play the demo or drop in a recording. The piano roll shows detected pitches under the waveform.](docs/images/web-editor.png)](https://axleonex.github.io/SoundTaker/)
 
@@ -12,13 +12,22 @@ Use **Install** for offline access in supported browsers. MP3 and MP4 support de
 
 ## Windows app
 
-**[Download SoundTaker for Windows x64 (ZIP)](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.7/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.7.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
+**[Download Complete for Windows x64](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Complete-Windows-x64-v0.1.0-beta.8.zip)** · [Illustrated manual](docs/MANUAL.md) · [All releases](https://github.com/Axleonex/SoundTaker/releases)
+
+Choose **one** ZIP from [version 0.1.0-beta.8](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.8). **Complete** includes the editor and all four SoundTaker plugin formats. For LMMS, the browser or **Standalone** is enough.
+
+| Windows x64 download | What's inside |
+| --- | --- |
+| [Complete ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Complete-Windows-x64-v0.1.0-beta.8.zip) | Editor, command line, LV2, CLAP, VST3 and Vamp |
+| [Standalone ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Standalone-Windows-x64-v0.1.0-beta.8.zip) | Editor and command line |
+| [Live ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Live-Windows-x64-v0.1.0-beta.8.zip) | LV2, CLAP and VST3 for real-time note detection |
+| [Vamp ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.8/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.8.zip) | Note analysis in Sonic Visualiser |
 
 ### Install and open SoundTaker
 
-1. **Download** the ZIP above. It contains the standalone app, version `0.1.0-beta.7`. If you’re on the [release page](https://github.com/Axleonex/SoundTaker/releases/tag/v0.1.0-beta.7), choose **Standalone** under **Assets**. GitHub’s **Code → Download ZIP** gives you the source code.
+1. **Download** Complete or Standalone above. GitHub’s **Code → Download ZIP** gives you the source code.
 2. **Extract** the ZIP. Open **Downloads** in File Explorer, right-click the ZIP, choose **Extract All**, then **Extract**. [See Microsoft’s ZIP instructions](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files).
-3. **Launch the editor.** Open the extracted folder and look inside the folder whose name starts with `SoundTaker-Standalone`. Double-click **`SoundTakerDesktop.exe`**. The other program, `soundtaker.exe`, is for the command line.
+3. **Launch the editor.** Inside the extracted SoundTaker folder, double-click **`SoundTakerDesktop.exe`**. The other program, `soundtaker.exe`, is for the command line. To install a plugin, [follow the instructions for your music program](#optional-plugins).
 
 There’s no installer. The beta is unsigned. Keep the extracted folder and open `SoundTakerDesktop.exe` whenever you want to use it. **SoundTaker Manual.html** opens the illustrated guide offline.
 
@@ -47,13 +56,20 @@ WAV files open directly. For MP3 or MP4, set up FFmpeg once.
 
 [See the folder layout or use an existing FFmpeg installation](docs/MANUAL.md#open-mp3-and-mp4-files)
 
-## Optional plugins
+## Use SoundTaker with your music program
 
-Download a plugin only if you want to work inside another music program. Extract its ZIP before following the setup guide.
-
-| What you want to do | Windows x64 download | Setup guide |
+| Program | How to use SoundTaker | Connection |
 | --- | --- | --- |
-| Record notes during playback in a program that accepts note output from effects | [Live ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Live-Windows-x64-v0.1.0-beta.6.zip) | [Install LV2, CLAP or VST3 and route MIDI](docs/MANUAL.md#use-soundtaker-live) |
-| See detected notes in Sonic Visualiser | [Vamp ZIP](https://github.com/Axleonex/SoundTaker/releases/download/v0.1.0-beta.6/SoundTaker-Vamp-Windows-x64-v0.1.0-beta.6.zip) | [Install Vamp and run SoundTaker Notes](docs/MANUAL.md#use-vamp-in-sonic-visualiser) |
+| **LMMS** | [Export MIDI, then use Project → Import](docs/MANUAL.md#use-midi-in-lmms). Check the project tempo. | MIDI file |
+| **Ardour** | Import the MIDI on an instrument track and the WAV on an audio track. | MIDI and WAV files |
+| **MuseScore Studio** | Open the exported MIDI to create a score. Review the rhythm and notation. | MIDI file |
+| **Audacity** | Open the WAV and [import Audacity labels](docs/MANUAL.md#choose-an-export-format) to see pitches and times. | WAV and label files |
+| **Sonic Visualiser** | [Install Vamp and run SoundTaker Notes](docs/MANUAL.md#use-vamp-in-sonic-visualiser). | Vamp plugin |
+
+The music programs are separate downloads. File exchange works with the browser or desktop editor.
+
+### Optional plugins
+
+**Complete** contains the same plugins as the **Live** and **Vamp** ZIPs. Extracting a ZIP leaves plugin installation up to you. For real-time MIDI, your host must support note output from an effect. [Install LV2, CLAP or VST3 and route MIDI](docs/MANUAL.md#use-soundtaker-live).
 
 [Keyboard shortcuts](docs/MANUAL.md#keyboard-shortcuts) · [Developer guide](docs/DEVELOPMENT.md) · [BSD 3-Clause license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

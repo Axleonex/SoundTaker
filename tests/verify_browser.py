@@ -96,7 +96,18 @@ def verify(url, output, channel, media):
             one("#"+control).click()
             expect(one("#"+panel)).to_be_visible()
             page.keyboard.press("Escape")
-        assert one("#apps a[href$='.zip']").count() == 3
+        one("#downloads").click()
+        links = one("#apps a[href$='.zip']")
+        assert links.count() == 4
+        for link, kind in zip(links.all(), ("Complete", "Standalone", "Live", "Vamp")):
+            assert f"/SoundTaker-{kind}-Windows-x64-" in link.get_attribute("href")
+        expect(one("#apps table")).to_contain_text("LMMS")
+        expect(one("#apps table")).to_contain_text("Project → Import")
+        for width in [320, 390, 1344]:
+            page.set_viewport_size(dict(width=width, height=860))
+            assert one("#apps").evaluate("el=>el.scrollWidth<=el.clientWidth")
+            page.screenshot(path=output / f"downloads-{width}.png")
+        page.keyboard.press("Escape")
         expect(one("#open")).to_have_class("primary")
         one("#hear").click()
         one("#listen").click()

@@ -90,7 +90,15 @@ dialog h2{font-size:22px;margin:3px 0 18px}
 dialog p{line-height:1.55;color:#c5d4e2}
 dialog form[method=dialog]{float:right;margin-top:-4px}
 dialog a,dialog button[data-format]{justify-content:space-between;padding:0 6px;text-decoration:none;width:100%;border-top:1px solid var(--line);border-radius:0;height:45px;white-space:normal;text-align:left}
-dialog code,dialog a svg{color:var(--mint)}
+dialog code,dialog a svg,#apps .complete{color:var(--mint)}
+#apps{width:min(490px,94%)}
+#apps a{min-height:44px;height:auto;padding-block:10px}
+#apps table{border-collapse:collapse;width:100%;margin:18px 0 12px;text-align:left;font-size:14px}
+#apps caption{text-align:left;font-weight:600;margin-bottom:8px}
+#apps th,#apps td{vertical-align:top;padding:5px 6px}
+#apps th{width:36%;font-weight:500;color:var(--sub)}
+#apps tr:nth-child(odd){background:var(--bg)}
+@media(max-width:450px){#apps{padding:15px} #apps p{overflow-wrap:anywhere}}
 #drop{position:fixed;inset:12px;display:grid;place-items:center;background:#10262bee;border:2px dashed var(--mint);z-index:3;border-radius:14px;pointer-events:none;font-size:20px}
 progress{accent-color:var(--mint);width:100%;margin-bottom:18px}
 @media(max-width:1170px){
