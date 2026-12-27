@@ -1,4 +1,4 @@
-"""Generate unrestricted fixtures and check Windows import with external FFmpeg."""
+"""Generate fixtures externally and test the editor's bundled or external FFmpeg."""
 
 import csv
 import hashlib
@@ -75,7 +75,9 @@ def verify(executable, ffmpeg, root):
     # A developer may already have installed a converter beside the app.
     # Isolate the missing-converter check from that installation.
     standalone_exe = executable
-    if (executable.parent / "ffmpeg" / "ffprobe.exe").is_file():
+    import_env = external_env
+    if (executable.parent / "ffmpeg").exists():
+        import_env = unconfigured_env
         standalone = root / "standalone"
         standalone.mkdir()
         standalone_exe = standalone / executable.name
@@ -93,15 +95,15 @@ def verify(executable, ffmpeg, root):
         output = root / name
         original = hashlib.sha256(source.read_bytes()).hexdigest()
         run = subprocess.run([executable, "--verify-media", source, output, str(track)], timeout=45,
-                             env=external_env)
+                             env=import_env)
         message = output / "error.txt"
         assert run.returncode == 0, message.read_text() if message.exists() else run
         verify_exports(output, source, pitch, onset)
         assert hashlib.sha256(source.read_bytes()).hexdigest() == original
     for name, source, track, phrase, environment in (
-        ("video-only", silent, 0, "no audio tracks", external_env),
-        ("corrupt", corrupt, 0, "Could not read", external_env),
-        ("bad-index", mp4, 2, "out of range", external_env),
+        ("video-only", silent, 0, "no audio tracks", import_env),
+        ("corrupt", corrupt, 0, "Could not read", import_env),
+        ("bad-index", mp4, 2, "out of range", import_env),
         ("invalid-converter", mp4, 0, "Set SOUNDTAKER_FFMPEG_DIR", invalid_env),
         ("missing-converter", mp4, 0, "MP3 and MP4 import requires FFmpeg", unconfigured_env),
     ):

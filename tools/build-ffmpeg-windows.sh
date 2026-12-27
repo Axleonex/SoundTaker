@@ -21,9 +21,9 @@ cd "$work/ffmpeg-9.1"
     --host-cc="${HOST_CC:-cc}" --disable-autodetect \
     --disable-doc --disable-debug --disable-network --disable-x86asm --disable-ffplay \
     --disable-avdevice --disable-everything --disable-static --enable-shared \
-    --enable-protocol=file --enable-demuxer=mov,mp3,wav --enable-muxer=mp4,wav \
-    --enable-decoder=mp3,mp3float,pcm_s16le,pcm_s24le,pcm_s32le \
-    --enable-parser=mpegaudio \
+    --enable-protocol=file --enable-demuxer=mov,mp3 --enable-muxer=wav \
+    --enable-decoder=mp3,mp3float,aac,aac_latm,alac,ac3,eac3,opus,flac,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le \
+    --enable-parser=mpegaudio,aac,aac_latm,ac3,opus,flac \
     --enable-encoder=pcm_s24le --enable-filter=aresample,aformat,anull --enable-swresample \
     --prefix="$work/install"
 make -j"${JOBS:-8}"
@@ -35,7 +35,7 @@ cp COPYING.LGPLv2.1 "$package"
 cp "$source_archive" "$package/ffmpeg-9.1.tar.xz"
 cp "$script" "$package/build-ffmpeg-windows.sh"
 {
-    printf 'Optional external FFmpeg 9.1 build under GNU LGPL 2.1 or later.\n'
+    printf 'SoundTaker bundles FFmpeg 9.1 under GNU LGPL 2.1 or later.\n'
     printf 'Upstream source https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz\n'
     printf 'Source SHA-256 %s\n\n' "$expected"
     printf 'The source archive is unmodified. This folder includes source and build script.\n'

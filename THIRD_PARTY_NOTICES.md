@@ -10,9 +10,9 @@ The browser editor runs SoundTaker's C++ detector in WebAssembly. The [browser n
 
 Portable Windows builds configured with `SOUNDTAKER_OPEN_WINDOWS_RUNTIME` link the LLVM and MinGW-w64 runtime code statically. The package includes LLVM's Apache 2.0 license with LLVM exceptions, the MinGW-w64 runtime notices, and the winpthreads notice in `licenses`. Windows supplies the Universal C Runtime and operating system APIs. [LLVM license](https://llvm.org/LICENSE.txt) [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw)
 
-## External FFmpeg
+## FFmpeg
 
-For optional MP3 and MP4 import, SoundTaker runs the user's FFmpeg and ffprobe executables as separate programs. The user's FFmpeg installation carries its own license terms. [FFmpeg license](https://ffmpeg.org/legal.html)
+SoundTaker runs ffmpeg and ffprobe as separate programs for MP3 and MP4 import. Windows editor packages with an `ffmpeg` directory include [FFmpeg](https://ffmpeg.org/), copyright the FFmpeg developers, under the [GNU Lesser General Public License version 2.1 or later](https://ffmpeg.org/legal.html). These programs load replaceable FFmpeg DLLs. The directory contains the license (`COPYING.LGPLv2.1`), complete unmodified source (`ffmpeg-9.1.tar.xz`), build details (`BUILD.txt`) and rebuild script (`build-ffmpeg-windows.sh`). Keep these together when redistributing the bundle. Separately installed versions have their own license terms.
 
 ## Optional live plugin interfaces
 

@@ -38,7 +38,7 @@ Click **Open audio** in the top left and choose a WAV file. A green waveform app
 
 ![Open audio and Try demo are outlined in yellow in the File row.](images/open.png)
 
-WAV files open directly. For an MP3 or MP4, [set up FFmpeg](#open-mp3-and-mp4-files) first. If the video has several audio tracks, choose the one with your melody.
+WAV files open directly. Choose **Open audio** for MP3 or MP4 too. If the video has several audio tracks, choose the one with your melody. If SoundTaker asks for FFmpeg, [check the installation](#open-mp3-and-mp4-files).
 
 ## 2. Transcribe the melody
 
@@ -111,7 +111,9 @@ Use **Save as** to keep a second version. Clicking **Transcribe** again replaces
 
 ## Open MP3 and MP4 files
 
-You can skip this setup if you use WAV files. For MP3 and MP4, SoundTaker needs two programs from [FFmpeg for Windows](https://ffmpeg.org/download.html).
+If your Windows ZIP includes an `ffmpeg` folder, extract the entire ZIP and keep that folder beside the editor. You can open MP3 and MP4 files immediately, including MP4s with AAC audio. Keep the DLLs with the two programs.
+
+If your ZIP lacks the folder, use [FFmpeg for Windows](https://ffmpeg.org/download.html) to add MP3 and MP4 support. WAV needs no setup.
 
 1. Extract a Windows FFmpeg build that includes both `ffmpeg.exe` and `ffprobe.exe`. Open its `bin` folder.
 2. In the folder containing `SoundTakerDesktop.exe`, create a folder named `ffmpeg`.

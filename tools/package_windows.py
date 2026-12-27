@@ -25,6 +25,40 @@ LIVE = (
 )
 VAMP = ("vamp/soundtaker-vamp.dll", "vamp/VAMP-SDK-LICENSE.txt")
 PACKS = {"Complete": EDITOR + LIVE + VAMP + ("Audacity/SoundTaker.ny",), "Standalone": EDITOR, "Live": LIVE, "Vamp": VAMP}
+FFMPEG = (
+    "ffmpeg.exe", "ffprobe.exe", "avcodec-63.dll", "avfilter-12.dll", "avformat-63.dll",
+    "avutil-61.dll", "swresample-7.dll", "swscale-10.dll", "COPYING.LGPLv2.1",
+    "BUILD.txt", "build-ffmpeg-windows.sh", "ffmpeg-9.1.tar.xz",
+)
+
+
+def media_files(directory):
+    """Accept only the self-contained output of our trusted Windows build."""
+    paths = {f"ffmpeg/{name}": directory / name for name in FFMPEG}
+    for path in paths.values():
+        if not path.is_file() or not path.stat().st_size:
+            raise ValueError(f"Missing or empty FFmpeg file: {path}. See docs/DEVELOPMENT.md")
+    for name, digest in (
+        ("ffmpeg-9.1.tar.xz", "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"),
+        ("COPYING.LGPLv2.1", "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"),
+    ):
+        if sha256((directory / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Unexpected FFmpeg file: {name}")
+    script = "build-ffmpeg-windows.sh"
+    if (directory / script).read_bytes() != (ROOT / "tools" / script).read_bytes():
+        raise ValueError("Rebuild FFmpeg with the current Windows build script")
+    for program in ("ffmpeg", "ffprobe"):
+        exe = directory / (program + ".exe")
+        version = subprocess.check_output([exe, "-version"], timeout=15)
+        license_text = subprocess.check_output([exe, "-hide_banner", "-L"], timeout=15)
+        if (not version.startswith(f"{program} version 9.1 ".encode())
+                or b"GNU Lesser General Public" not in license_text
+                or b"version 2.1" not in license_text):
+            raise ValueError(f"Expected LGPL 2.1+ FFmpeg 9.1: {exe}")
+    signature = directory / "ffmpeg-9.1.tar.xz.asc"
+    if signature.is_file():
+        paths[f"ffmpeg/{signature.name}"] = signature
+    return paths
 
 
 def names_for(version):
@@ -40,7 +74,7 @@ def names_for(version):
     return names
 
 
-def package(build, output, version):
+def package(build, output, version, media):
     names = names_for(version)
     output.mkdir(parents=True, exist_ok=True)
     sums = []
@@ -49,6 +83,7 @@ def package(build, output, version):
         subprocess.run([sys.executable, ROOT / "tools/render_manual.py", build], check=True)
         subprocess.run(["cmake", "--install", build, "--prefix", stage], check=True)
         paths = {path: stage / path for path in COMMON + PACKS["Complete"]}
+        paths.update(media)
         images = sorted(p.relative_to(stage).as_posix() for p in (stage/"docs/images").iterdir()
                         if p.suffix in (".png", ".jpg"))
         paths.update({name: stage / name for name in images})
@@ -58,6 +93,8 @@ def package(build, output, version):
         for kind, name in names.items():
             target = Path(temp) / (name + ".zip")
             files = [*COMMON, *images, *PACKS[kind]]
+            if "SoundTakerDesktop.exe" in files:
+                files.extend(media)
             with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
                 for file in files:
                     archive.write(paths[file], name + "/" + file)
@@ -81,5 +118,9 @@ if __name__ == "__main__":
     parser.add_argument("build", type=Path)
     parser.add_argument("version")
     parser.add_argument("output", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ffmpeg-dir", type=Path, help="Trusted build-ffmpeg-windows.sh output (default: BUILD/ffmpeg)")
+    mode.add_argument("--external-only", action="store_true", help="Omit FFmpeg from both editor packages")
     args = parser.parse_args()
-    package(args.build.resolve(), args.output.resolve(), args.version)
+    media = {} if args.external_only else media_files((args.ffmpeg_dir or args.build / "ffmpeg").resolve())
+    package(args.build.resolve(), args.output.resolve(), args.version, media)

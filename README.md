@@ -33,7 +33,7 @@ There’s no installer. The beta is unsigned. Keep the extracted folder and open
 
 ### Make your first MIDI file
 
-Start with a short WAV recording or choose **Try demo** to practice without a file. You don’t need any plugins. The desktop app accepts up to 20 minutes of audio. For other formats, [set up MP3 and MP4 support](#open-mp3-and-mp4-files) first.
+Start with a short WAV recording or choose **Try demo** to practice without a file. You don’t need any plugins. The desktop app accepts up to 20 minutes of audio. [MP3 and MP4 support](#open-mp3-and-mp4-files) is ready when the package includes the `ffmpeg` folder.
 
 1. Choose **Open audio** or **Try demo** in the **File** row. Wait for the green waveform to appear.
 2. Click **Transcribe** and wait for **Draft ready**. Each block below the waveform is a note.
@@ -51,7 +51,9 @@ For the piano roll, [open the browser editor](https://axleonex.github.io/SoundTa
 
 ## Open MP3 and MP4 files
 
-WAV files open directly. For MP3 or MP4, set up FFmpeg once.
+If you see an `ffmpeg` folder beside `SoundTakerDesktop.exe`, keep it there. Choose **Open audio** and select your MP3 or MP4. If a video has multiple audio tracks, select the one you want.
+
+For downloads without that folder, including the original beta.9 ZIP, set up FFmpeg once.
 
 1. [Download the FFmpeg Essentials ZIP for Windows from Gyan](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip) and use **Extract All**.
 2. Beside `SoundTakerDesktop.exe`, create a folder named `ffmpeg`.

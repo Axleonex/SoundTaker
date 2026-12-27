@@ -37,7 +37,7 @@ For a CLI-only build, configure with `-DSOUNDTAKER_BUILD_DESKTOP=OFF -DBUILD_TES
 .\build-llvm\soundtaker.exe '.\solo.wav' --detector mpm --out '.\solo-notes'
 ```
 
-To enable the media regression test, set the CMake option `SOUNDTAKER_MEDIA_FIXTURE_FFMPEG` to an FFmpeg executable with MP3, AAC, and MPEG-4 encoders and a neighboring `ffprobe.exe`. The test uses this external installation to generate and decode fixtures. [FFmpeg project and license](https://ffmpeg.org/legal.html)
+To enable the media regression test, set the CMake option `SOUNDTAKER_MEDIA_FIXTURE_FFMPEG` to an FFmpeg executable with MP3, AAC, and MPEG-4 encoders and a neighboring `ffprobe.exe`. The test generates fixtures externally and checks import with the bundled tools when present. [FFmpeg project and license](https://ffmpeg.org/legal.html)
 
 ## Package the illustrated manual
 
@@ -94,12 +94,23 @@ The `live-plugins` test loads all three modules and compares note-on and note-of
 
 Use a clean x64 build with the desktop, live plugins, Vamp and open Windows runtime enabled. Update the release tag in the README and browser download links together. Increment the cache version in `docs/sw.js`. Use the compiler variable from the standalone instructions and install Python Markdown for the illustrated manual.
 
+For Complete and Standalone, build the shared LGPL helpers from the [FFmpeg 9.1 source archive](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz). In WSL or Linux, use a native C compiler, Make and the LLVM-MinGW x64 cross tools on PATH. From the repository root, run the following once with a new output directory. The script verifies the archive hash and includes the source, license and build instructions.
+
+```bash
+mkdir -p build-full
+bash tools/build-ffmpeg-windows.sh /path/to/ffmpeg-9.1.tar.xz build-full/ffmpeg
+```
+
+Return to PowerShell for the Windows build.
+
 ```powershell
 cmake -S . -B build-full -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" -DCMAKE_BUILD_TYPE=Release -DSOUNDTAKER_OPEN_WINDOWS_RUNTIME=ON -DSOUNDTAKER_BUILD_DESKTOP=ON -DSOUNDTAKER_BUILD_LIVE=ON -DSOUNDTAKER_BUILD_VAMP=ON
 cmake --build build-full
 ctest --test-dir build-full --output-on-failure
 python tools/package_windows.py build-full v0.1.0-beta.9 build-full/packages
 ```
+
+Use `--ffmpeg-dir PATH` to select another trusted output of the same script. Packaging runs both helpers to check their versions and licenses. Use `--external-only` for a build that requires users to supply FFmpeg. Test each extracted editor using `python tests/verify_media.py path/to/SoundTakerDesktop.exe path/to/full/ffmpeg.exe` with a separate encoder-capable FFmpeg for fixture generation.
 
 The packager checks the four download URLs in both locations, renders the manual, stages the build and writes **Complete**, **Standalone**, **Live** and **Vamp** ZIPs plus `SHA256SUMS.txt`. Complete contains the editor, both plugin sets and the Audacity analyzer. The analyzer is also copied to the output directory for separate download. The narrower packages keep only their respective binaries, documentation and notices. Test the extracted files before publication.
 
